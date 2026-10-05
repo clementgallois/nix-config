@@ -18,6 +18,12 @@
       url = "github:NixOS/nixos-hardware";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # Specific fork/PR for Apple T2
+    nixos-hardware-t2 = {
+      # https://github.com/NixOS/nixos-hardware/pull/1934
+      url = "github:NixOS/nixos-hardware/d0be0faee6885202d213df863c9d436445cfd505";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     # private repo containing firmwares needed for macbook t2
     brcm-firmware = {
       url = "git+ssh://git@github.com/clementgallois/brcm-firmware.git?ref=main";
