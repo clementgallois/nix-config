@@ -8,8 +8,7 @@
     inputs.nixos-hardware-t2.nixosModules.common-cpu-intel
     inputs.t2fanrd.nixosModules.t2fanrd
     ./t2-fan.nix
-    ./t2-suspend-fix.nix
-    ./t2-network-notification-fix.nix
+    #./t2-network-notification-fix.nix
     ./t2-touchbar.nix
     # Include the results of the hardware scan.
     ./hardware-configuration.nix
@@ -71,7 +70,6 @@
     # https://github.com/t2linux/fedora/pull/55#issuecomment-5535313054
     blacklistedKernelModules = [ "rtc_cmos" ];
   };
-
   # Download ram (use zram to make a compressed swap in ram when needed)
   zramSwap = {
     enable = true;
