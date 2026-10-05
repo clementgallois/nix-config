@@ -66,6 +66,10 @@
         efiSysMountPoint = "/boot";
       };
     };
+    # Blacklist the broken hardware clock module.
+    # The system will rely entirely on systemd-timesyncd's saved time and NTP.
+    # https://github.com/t2linux/fedora/pull/55#issuecomment-5535313054
+    blacklistedKernelModules = [ "rtc_cmos" ];
   };
 
   # Download ram (use zram to make a compressed swap in ram when needed)
