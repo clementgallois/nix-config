@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ ... }:
 {
   # Power and Thermal.
   services.t2fanrd = {
