@@ -10,8 +10,8 @@
         # min_speed = 1250;
         # max_speed = 6336;
 
-        low_temp = 55; # default
-        high_temp = 80;
+        low_temp = 40;
+        high_temp = 50;
         speed_curve = "linear";
         always_full_speed = false; # default
       };
@@ -20,8 +20,8 @@
         # min_speed = 1350;
         # max_speed = 6864;
 
-        low_temp = 55; # default
-        high_temp = 80;
+        low_temp = 40;
+        high_temp = 50;
         speed_curve = "linear";
         always_full_speed = false; # default
       };
