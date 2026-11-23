@@ -105,6 +105,8 @@
         # 0 = Blank page
         "browser.startup.page" = 3;
         "browser.startup.homepage" = "about:home";
+        # Resolve .lan domain instead of searching
+        "browser.fixup.domainsuffixwhitelist.lan" = true;
         # auto enable installed extensions
         "extensions.autoDisableScopes" = 0;
         # Disable irritating first-run stuff
