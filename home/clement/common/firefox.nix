@@ -64,6 +64,7 @@
             "alarms"
             "dns"
             "menus"
+            "publicSuffix"
             "privacy"
             "storage"
             "tabs"
@@ -245,6 +246,19 @@
   #     # "/persist".directories = [ ".mozilla/firefox" ];
   #   };
   # };
+  # always on top for pip in firefox
+  programs.gnome-shell = {
+    enable = true;
+    extensions = [
+      { package = pkgs.gnomeExtensions.pip-on-top; }
+    ];
+  };
+  # make pip windows follow different workspace
+  dconf.settings = {
+    "org/gnome/shell/extensions/pip-on-top" = {
+      stick = true;
+    };
+  };
 
   xdg.mimeApps.defaultApplications = {
     "text/html" = [ "firefox.desktop" ];
