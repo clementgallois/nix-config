@@ -17,6 +17,7 @@ in
       "audio"
       "git"
       "libvirtd"
+      "kvm"
       "networkmanager"
       "podman"
       "wheel"

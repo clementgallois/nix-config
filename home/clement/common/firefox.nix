@@ -10,6 +10,7 @@
     enable = true;
     configPath = "${config.xdg.configHome}/mozilla/firefox";
     profiles.clement = {
+      id = 0;
       isDefault = true;
       search = {
         force = true;
