@@ -41,7 +41,6 @@
     filesystem.read = [
       "/nix/store"
       "/run/current-system"
-      "$HOME/.gitconfig"
     ];
     network.allow_domain = [ "ai-lab.lan:4000" ];
   };
