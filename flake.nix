@@ -1,15 +1,6 @@
 {
   description = "A very basic flake";
 
-  nixConfig = {
-    extra-trusted-substituters = [ "https://cache.soopy.moe" ];
-    extra-substituters = [
-      # substituter for macbook t2
-      "https://cache.soopy.moe"
-    ];
-    extra-trusted-public-keys = [ "cache.soopy.moe-1:0RZVsQeR+GOh0VQI9rvnHz55nVXkFardDqfm4+afjPo=" ];
-  };
-
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs?ref=nixos-unstable";
 
