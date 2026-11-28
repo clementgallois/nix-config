@@ -15,6 +15,9 @@
   environment.systemPackages = with pkgs; [
     podman-compose
     podman-tui
+
+    #vm
+    qemu
   ];
 
   # use kata micro vm for containers
@@ -35,4 +38,14 @@
   #       };
   #     };
   #   };
+
+  ## Virtual machine
+  virtualisation.libvirtd.enable = true;
+  programs.virt-manager.enable = true;
+  #virtualisation.spiceUSBRedirection.enable = true;
+  services.udev.extraRules = ''
+    # whitelist usb that can be redirected to vms (better than allowing everything in spiceUSBRedirection)
+    # Alfa ACH 0bda:8812
+    SUBSYSTEM=="usb", ATTR{idVendor}=="0bda", ATTR{idProduct}=="8812", GROUP="kvm", MODE="0660"
+  '';
 }
