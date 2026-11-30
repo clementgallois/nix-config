@@ -68,6 +68,9 @@
     vim # Do not forget to add an editor to edit configuration.nix! The Nano editor is also installed by default.
     git
     wget
+    # radeon inspection/vram
+    vulkan-tools
+    radeontop
   ];
 
   # This value determines the NixOS release from which the default
