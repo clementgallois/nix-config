@@ -5,6 +5,9 @@
   config,
   ...
 }:
+let
+  flakeDir = config.programs.nh.flake or null;
+in
 {
   programs.neovim = {
     enable = true;
@@ -220,8 +223,14 @@
   # aren't copied into the Nix store. This keeps them writable, allowing
   # you to edit your Lua config and see changes immediately without rebuilding.
   # TODO: adjust your source directory accordingly
+  #
+  # Point ~/.config/nvim/lua directyl to the nh configured flake dir (should be the lua folder here) fallback to ./lua
   xdg.configFile."nvim/lua" = {
-    source = config.lib.file.mkOutOfStoreSymlink (builtins.toString ./lua);
+    source =
+      if flakeDir != null && builtins.isString flakeDir then
+        config.lib.file.mkOutOfStoreSymlink "${flakeDir}/home/clement/common/neovim/lua"
+      else
+        ./lua;
     recursive = true;
   };
 }
