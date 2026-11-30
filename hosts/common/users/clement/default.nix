@@ -32,9 +32,16 @@ in
     #packages = [pkgs.home-manager];
   };
 
-  sops.secrets.clement_password = {
-    sopsFile = ./secrets.yaml;
-    neededForUsers = true;
+  sops.secrets = {
+    litellm_api_key = {
+      sopsFile = ./secrets.yaml;
+      mode = "0400";
+      owner = "clement";
+    };
+    clement_password = {
+      sopsFile = ./secrets.yaml;
+      neededForUsers = true;
+    };
   };
 
   virtualisation.vmVariant = {
