@@ -6,6 +6,7 @@
 }:
 {
   imports = [
+    ./ai
     ./zsh.nix
     ./nh.nix
     ./neovim

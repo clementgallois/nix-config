@@ -1,0 +1,9 @@
+{
+  ...
+}:
+{
+  imports = [
+    ./opencode.nix
+  ];
+
+}
