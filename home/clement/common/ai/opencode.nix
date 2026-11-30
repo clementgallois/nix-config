@@ -1,10 +1,24 @@
-{ pkgs, ... }:
-
+{ pkgs, config, ... }:
+let
+  opencode-sandboxed = pkgs.writeShellApplication {
+    name = "opencode";
+    runtimeInputs = [ pkgs.nono ];
+    text = ''
+      exec nono run \
+        --rollback \
+        --allow-cwd \
+        --profile opencode-lan \
+        --env-credential-map file:///run/secrets/litellm_api_key LITELLM_API_KEY \
+        -- "${pkgs.opencode}/bin/opencode" --standalone
+    '';
+  };
+in
 {
   home.packages = [ pkgs.nono ];
 
   programs.opencode = {
     enable = true;
+    package = opencode-sandboxed;
     settings = {
       autoshare = false;
       autoupdate = false;
@@ -14,6 +28,7 @@
         npm = "@ai-sdk/openai-compatible";
         options = {
           baseURL = "http://ai-lab.lan:4000/v1";
+          #baseURL = "{env:LITELLM_BASE_URL}";
           apiKey = "{env:LITELLM_API_KEY}";
         };
         models.auto-router = {
@@ -37,14 +52,25 @@
   };
 
   xdg.configFile."nono/profiles/opencode-lan.json".text = builtins.toJSON {
-    extends = [ "nolabs-ai/opencode" ];
-    filesystem.read = [
-      "/nix/store"
-      "/run/current-system"
-    ];
-    network.allow_domain = [ "ai-lab.lan:4000" ];
+    # extends = [ "nolabs-ai/opencode" ];
+    extends = [ "default" ];
+    filesystem = {
+      read = [
+        "/nix/store"
+        "/run/current-system"
+        "${config.xdg.configHome}/opencode"
+      ];
+      allow = [
+        "${config.xdg.dataHome}/opencode"
+        "${config.xdg.stateHome}/opencode"
+        "${config.xdg.cacheHome}/opencode"
+      ];
+    };
+    network = {
+      allow_domain = [ "ai-lab.lan" ];
+    };
   };
 
   # Optionnel : si tu veux garder l'accès non sandboxé ponctuellement, `command opencode` contourne l'alias
-  programs.zsh.shellAliases.opencode = "nono run --rollback --allow-cwd --profile opencode-lan -- opencode --standalone";
+  #programs.zsh.shellAliases.opencode = "nono run --rollback --allow-cwd --profile opencode-lan -- opencode --standalone";
 }
