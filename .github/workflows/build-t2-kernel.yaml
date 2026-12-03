@@ -14,7 +14,7 @@ on:
   #     - 'flake.nix'
 
 env:
-  HOST_NAME: mon-mac-t2
+  HOST_NAME: macbook-t2
   CACHIX_NAME: my-t2-kernel
 
 jobs:
