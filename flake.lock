@@ -25,11 +25,11 @@
       },
       "locked": {
         "dir": "pkgs/firefox-addons",
-        "lastModified": 1795838584,
-        "narHash": "sha256-Y1K13hFiCuqQr1Mosolh+3Bvn+l3VGHdDBn8zwC0lCU=",
+        "lastModified": 1796270584,
+        "narHash": "sha256-RA7RHfP8ja3IXoPZqt4MI8MBY8jnkEMvN1SLZszp/nc=",
         "ref": "refs/heads/master",
-        "rev": "644a9604258e90611baf6023ec19448cff8f4102",
-        "revCount": 5074,
+        "rev": "04184c23a68bba6004113ae0a0cf54b98c9e9b4e",
+        "revCount": 5082,
         "type": "git",
         "url": "https://gitlab.com/rycee/nur-expressions.git"
       },
@@ -46,15 +46,16 @@
         ]
       },
       "locked": {
-        "lastModified": 1791163078,
-        "narHash": "sha256-DiuwfdoZtEqVRsWuAhXcHa+cfvkr0t/xWW8ugkcxNyI=",
+        "lastModified": 1796054176,
+        "narHash": "sha256-x/SIRUpSU0EhjeubHPUexVVUCHiPXn2sgLF+W106x8M=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "f53f3267f5d009dd8f99443505e609389d7ff267",
+        "rev": "8427ce843886296bcba163ed3c6ed4368a676362",
         "type": "github"
       },
       "original": {
         "owner": "nix-community",
+        "ref": "release-26.05",
         "repo": "home-manager",
         "type": "github"
       }
@@ -66,54 +67,30 @@
         ]
       },
       "locked": {
-        "lastModified": 1791128201,
-        "narHash": "sha256-rlsYY/Dg/LhbIj51Aa6TLvRpZeb3KZgUTd7llQ5XcJE=",
+        "lastModified": 1796139414,
+        "narHash": "sha256-StunNPOxevK93m78TUXd9/29ICxojoQiyM+wOK4g+wo=",
         "owner": "NixOS",
         "repo": "nixos-hardware",
-        "rev": "31cc5f4d9b9ba601071e8b8504601b9b176e2756",
+        "rev": "274a526859231d19c0de183ffb3b97857461b6c8",
         "type": "github"
       },
       "original": {
         "owner": "NixOS",
         "repo": "nixos-hardware",
-        "type": "github"
-      }
-    },
-    "nixos-hardware-t2": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1790907906,
-        "narHash": "sha256-9jLDk175t6Tvjzae6ApA24BqiGSt2jkwxbBFFL51wSM=",
-        "owner": "NixOS",
-        "repo": "nixos-hardware",
-        "rev": "d0be0faee6885202d213df863c9d436445cfd505",
-        "type": "github"
-      },
-      "original": {
-        "owner": "NixOS",
-        "repo": "nixos-hardware",
-        "rev": "d0be0faee6885202d213df863c9d436445cfd505",
         "type": "github"
       }
     },
     "nixpkgs": {
       "locked": {
-        "lastModified": 1791048980,
-        "narHash": "sha256-KgItSKML8Xvte0B7/uGnBDsYzSnnKHcOaiUbgWBXLXw=",
-        "owner": "nixos",
-        "repo": "nixpkgs",
-        "rev": "a7868a727837f3c09cee2ce0ca671c76b1589fed",
-        "type": "github"
+        "lastModified": 1796214477,
+        "narHash": "sha256-ZObsgHd2N7Qsy3bofHrALI6B64LeCo+rVyVls86RaCs=",
+        "rev": "02c2b5b48355961ddce5bb2b7d5dd1a56449ed65",
+        "type": "tarball",
+        "url": "https://releases.nixos.org/nixos/26.05/nixos-26.05.15577.02c2b5b48355/nixexprs.tar.zst"
       },
       "original": {
-        "owner": "nixos",
-        "ref": "nixos-unstable",
-        "repo": "nixpkgs",
-        "type": "github"
+        "type": "tarball",
+        "url": "https://channels.nixos.org/nixos-26.05/nixexprs.tar.zst"
       }
     },
     "root": {
@@ -122,7 +99,6 @@
         "firefox-addons": "firefox-addons",
         "home-manager": "home-manager",
         "nixos-hardware": "nixos-hardware",
-        "nixos-hardware-t2": "nixos-hardware-t2",
         "nixpkgs": "nixpkgs",
         "sops-nix": "sops-nix",
         "t2fanrd": "t2fanrd"
@@ -135,11 +111,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1791103873,
-        "narHash": "sha256-nFxM+pKoZ8LJAEnUXARyCaOAloWgaW9kZQOSjWzKcTE=",
+        "lastModified": 1796279534,
+        "narHash": "sha256-RQIgMGGJek6BsiLIS4ahsLx2agij1PQExO9lx7Fd76M=",
         "owner": "mic92",
         "repo": "sops-nix",
-        "rev": "dcd241ba97088c22569d1573286e1b9daad340c0",
+        "rev": "3ff784e2712f4eb94d8f4525710008c73e050f2d",
         "type": "github"
       },
       "original": {
@@ -155,11 +131,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1777412856,
-        "narHash": "sha256-WrcIo3y9uFCuzgzbxc465FBS3zAZMQlfYszefkOUCWc=",
+        "lastModified": 1794854654,
+        "narHash": "sha256-41nRPbCUzzppRuuU6aHWeEts3sLAqW44uCUQ06A8wPk=",
         "owner": "GnomedDev",
         "repo": "T2FanRD",
-        "rev": "48baf962697ec3d4d969c74cf601ee8e15b7aeaa",
+        "rev": "f3d6fcd25142d36304840fc0f823e6e7a3248ab4",
         "type": "github"
       },
       "original": {

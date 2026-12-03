@@ -2,19 +2,19 @@
   description = "A very basic flake";
 
   inputs = {
-    nixpkgs.url = "github:nixos/nixpkgs?ref=nixos-unstable";
+    # nixpkgs.url = "https://channels.nixos.org/nixos-unstable/nixexprs.tar.zst";
+    nixpkgs.url = "https://channels.nixos.org/nixos-26.05/nixexprs.tar.zst";
+    home-manager = {
+      url = "github:nix-community/home-manager/release-26.05";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
     # compilation of hardware conf
     nixos-hardware = {
       url = "github:NixOS/nixos-hardware";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # Specific fork/PR for Apple T2
-    nixos-hardware-t2 = {
-      # https://github.com/NixOS/nixos-hardware/pull/1934
-      url = "github:NixOS/nixos-hardware/d0be0faee6885202d213df863c9d436445cfd505";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
+
     # private repo containing firmwares needed for macbook t2
     brcm-firmware = {
       url = "git+ssh://git@github.com/clementgallois/brcm-firmware.git?ref=main";
@@ -27,11 +27,6 @@
     # secrets for nix
     sops-nix = {
       url = "github:mic92/sops-nix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    home-manager = {
-      url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
