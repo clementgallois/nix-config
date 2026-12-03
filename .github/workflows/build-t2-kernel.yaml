@@ -1,0 +1,68 @@
+name: Build NixOS T2 Kernel Cache
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Dry run (Dry run (evaluate flake a test cache) without compiling)'
+        required: true
+        type: boolean
+        default: true
+  # push:
+  #   paths:
+  #     - 'flake.lock'
+  #     - 'flake.nix'
+
+env:
+  HOST_NAME: mon-mac-t2
+  CACHIX_NAME: my-t2-kernel
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Free Disk Space
+        if: ${{ inputs.dry_run != true }}
+        uses: jlumbroso/free-disk-space@main
+        with:
+          tool-cache: false
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: true
+          swap-storage: false
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Nix
+        uses: DeterminateSystems/nix-installer-action@main
+
+      - name: Setup Cachix
+        uses: cachix/cachix-action@v15
+        with:
+          name: ${{ env.CACHIX_NAME }}
+          authToken: '${{ secrets.CACHIX_AUTH_TOKEN }}'
+          skipPush: true
+
+      - name: Dry run (evaluate flake a test cache)
+        if: ${{ inputs.dry_run == true }}
+        env:
+          CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}
+        run: |
+          if [ -z "$CACHIX_AUTH_TOKEN" ]; then
+            echo "::error::Secret CACHIX_AUTH_TOKEN missing."
+            exit 1
+          fi
+
+          nix build --dry-run \
+            ".#nixosConfigurations.${HOST_NAME}.config.boot.kernelPackages.kernel" \
+            ".#nixosConfigurations.${HOST_NAME}.config.system.modulesTree"
+
+      - name: Build T2 kernel and push to Cachix
+        if: ${{ inputs.dry_run != true }}
+        run: |
+          nix build --no-link --print-out-paths \
+            ".#nixosConfigurations.${HOST_NAME}.config.boot.kernelPackages.kernel" \
+            ".#nixosConfigurations.${HOST_NAME}.config.system.modulesTree" \
+            | cachix push "${CACHIX_NAME}"
