@@ -6,7 +6,7 @@
 
   networking.networkmanager.settings = {
     main = {
-      "no-auto-default" = "t2_ncm";
+      "unmannaged" = "t2_ncm";
     };
   };
 }
