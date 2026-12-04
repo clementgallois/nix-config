@@ -2,7 +2,9 @@ name: Build NixOS T2 Kernel Cache
 
 on:
   schedule:
-    - cron: '0 * * * *'
+    # try to run at different minute to try to avoid beind silentyl dropped by github
+    # also double the scheduled minute scheduled (since it can be canceled)
+    - cron: '23,43 * * * *'
   workflow_dispatch:
     inputs:
       dry_run:
