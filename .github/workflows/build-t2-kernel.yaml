@@ -1,17 +1,31 @@
 name: Build NixOS T2 Kernel Cache
 
 on:
+  schedule:
+    - cron: '0 * * * *'
   workflow_dispatch:
     inputs:
       dry_run:
-        description: 'Dry run (Dry run (evaluate flake a test cache) without compiling)'
+        description: 'Dry run (evaluate flake and test cache without compiling)'
         required: true
         type: boolean
         default: true
-  # push:
-  #   paths:
-  #     - 'flake.lock'
-  #     - 'flake.nix'
+      update_inputs:
+        description: 'Update flake before building (not commited to repo)'
+        required: true
+        type: boolean
+        default: false
+  push:
+    branches:
+      - main
+    paths:
+      - 'flake.lock'
+      - 'flake.nix'
+
+# prevent cancelling/doing multiple job when a build is already running
+concurrency:
+  group: build-t2-kernel
+  cancel-in-progress: false
 
 env:
   HOST_NAME: macbook-t2
@@ -49,19 +63,17 @@ jobs:
           authToken: '${{ secrets.CACHIX_AUTH_TOKEN }}'
           skipPush: true
 
-      - name: Dry run (evaluate flake a test cache)
-        if: ${{ inputs.dry_run == true }}
-        env:
-          CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}
-        run: |
-          if [ -z "$CACHIX_AUTH_TOKEN" ]; then
-            echo "::error::Secret CACHIX_AUTH_TOKEN missing."
-            exit 1
-          fi
 
+      - name: Update flake inputs (ephemeral, only for the action)
+        if: ${{ github.event_name == 'schedule' || inputs.update_inputs == true }}
+        run: nix flake update nixpkgs nixos-hardware
+
+      - name: Dry run (evaluate flake and cache)
+        if: ${{ inputs.dry_run == true }}
+        run: |
           nix build --dry-run \
             ".#nixosConfigurations.${HOST_NAME}.config.boot.kernelPackages.kernel" \
-            ".#nixosConfigurations.${HOST_NAME}.config.system.modulesTree"\
+            ".#nixosConfigurations.${HOST_NAME}.config.system.modulesTree" \
             ".#nixosConfigurations.${HOST_NAME}.config.boot.kernelPackages.kernel.configfile"
 
       - name: Build T2 kernel and push to Cachix
