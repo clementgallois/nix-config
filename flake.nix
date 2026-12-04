@@ -21,10 +21,6 @@
       url = "git+ssh://git@github.com/clementgallois/brcm-firmware.git?ref=main";
       flake = false;
     };
-    t2fanrd = {
-      url = "github:GnomedDev/T2FanRD";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     # secrets for nix
     sops-nix = {
       url = "github:mic92/sops-nix";
