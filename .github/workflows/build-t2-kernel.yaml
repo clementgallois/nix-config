@@ -57,7 +57,8 @@ jobs:
 
           nix build --dry-run \
             ".#nixosConfigurations.${HOST_NAME}.config.boot.kernelPackages.kernel" \
-            ".#nixosConfigurations.${HOST_NAME}.config.system.modulesTree"
+            ".#nixosConfigurations.${HOST_NAME}.config.system.modulesTree"\
+            ".#nixosConfigurations.${HOST_NAME}.config.boot.kernelPackages.kernel.configfile"
 
       - name: Build T2 kernel and push to Cachix
         if: ${{ inputs.dry_run != true }}
@@ -65,4 +66,5 @@ jobs:
           nix build --no-link --print-out-paths \
             ".#nixosConfigurations.${HOST_NAME}.config.boot.kernelPackages.kernel" \
             ".#nixosConfigurations.${HOST_NAME}.config.system.modulesTree" \
+            ".#nixosConfigurations.${HOST_NAME}.config.boot.kernelPackages.kernel.configfile" \
             | cachix push "${CACHIX_NAME}"
