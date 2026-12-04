@@ -5,6 +5,10 @@ on:
     # https://github.com/orgs/community/discussions/147369#discussioncomment-18801130
     # try to run at different minute to try to avoid beind silentyl dropped by github
     # also double the scheduled minute scheduled (since it can be canceled)
+    #
+    # [04/12/2026] Schedule seems really broken https://github.com/orgs/community/discussions/214219#discussioncomment-20053785
+    # Currently handled by an external cloudfare worker, that trigger worflow dispatch every hours
+    # leaving the cron to see if schedule come back someday
     - cron: '23,43 * * * *'
   workflow_dispatch:
     inputs:
