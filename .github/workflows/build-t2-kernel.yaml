@@ -2,6 +2,7 @@ name: Build NixOS T2 Kernel Cache
 
 on:
   schedule:
+    # https://github.com/orgs/community/discussions/147369#discussioncomment-18801130
     # try to run at different minute to try to avoid beind silentyl dropped by github
     # also double the scheduled minute scheduled (since it can be canceled)
     - cron: '23,43 * * * *'
