@@ -99,8 +99,7 @@
         "home-manager": "home-manager",
         "nixos-hardware": "nixos-hardware",
         "nixpkgs": "nixpkgs",
-        "sops-nix": "sops-nix",
-        "t2fanrd": "t2fanrd"
+        "sops-nix": "sops-nix"
       }
     },
     "sops-nix": {
@@ -120,26 +119,6 @@
       "original": {
         "owner": "mic92",
         "repo": "sops-nix",
-        "type": "github"
-      }
-    },
-    "t2fanrd": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1794854654,
-        "narHash": "sha256-41nRPbCUzzppRuuU6aHWeEts3sLAqW44uCUQ06A8wPk=",
-        "owner": "GnomedDev",
-        "repo": "T2FanRD",
-        "rev": "f3d6fcd25142d36304840fc0f823e6e7a3248ab4",
-        "type": "github"
-      },
-      "original": {
-        "owner": "GnomedDev",
-        "repo": "T2FanRD",
         "type": "github"
       }
     }
