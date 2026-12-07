@@ -18,7 +18,8 @@ return {
 							local root = Tree:find(picker:cwd())
 							local open_recursive = picker.opts.expand_all_folder_in_tree
 							Tree:walk(root, function(node)
-								if node.dir and (open_recursive or root == node.parent) then
+								-- if node.dir and (open_recursive or root == node.parent) then
+								if node.dir and open_recursive then
 									Tree:open(node.path)
 									Tree:expand(node)
 								end
