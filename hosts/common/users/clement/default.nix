@@ -33,6 +33,11 @@ in
   };
 
   sops.secrets = {
+    homelab_local_domain = {
+      sopsFile = ./secrets.yaml;
+      mode = "0400";
+      owner = "clement";
+    };
     litellm_api_key = {
       sopsFile = ./secrets.yaml;
       mode = "0400";
