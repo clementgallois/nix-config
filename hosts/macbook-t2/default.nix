@@ -4,10 +4,8 @@
 { pkgs, inputs, ... }:
 {
   imports = [
-    inputs.nixos-hardware-t2.nixosModules.apple-t2
-    inputs.nixos-hardware-t2.nixosModules.common-cpu-intel
-    inputs.t2fanrd.nixosModules.t2fanrd
-    ./t2-fan.nix
+    inputs.nixos-hardware.nixosModules.apple-t2
+    inputs.nixos-hardware.nixosModules.common-cpu-intel
     #./t2-network-notification-fix.nix
     ./t2-touchbar.nix
     # Include the results of the hardware scan.
