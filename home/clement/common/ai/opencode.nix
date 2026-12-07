@@ -9,7 +9,7 @@ let
         --allow-cwd \
         --profile opencode-lan \
         --env-credential-map file:///run/secrets/litellm_api_key LITELLM_API_KEY \
-        -- "${pkgs.opencode}/bin/opencode" --standalone
+        -- "${pkgs.opencode}/bin/opencode" --standalone "$@"
     '';
   };
 in
@@ -52,8 +52,13 @@ in
   };
 
   xdg.configFile."nono/profiles/opencode-lan.json".text = builtins.toJSON {
-    # extends = [ "nolabs-ai/opencode" ];
-    extends = [ "default" ];
+    extends = [ "nolabs-ai/opencode" ];
+    # extends = [ "default" ];
+    # Should allow loopback for opencode
+    linux.isolate = {
+      network = true;
+      loopback = true;
+    };
     filesystem = {
       read = [
         "/nix/store"
@@ -66,8 +71,38 @@ in
         "${config.xdg.cacheHome}/opencode"
       ];
     };
+    rollback = {
+      exclude_patterns = [
+        "${config.xdg.dataHome}/opencode"
+        "${config.xdg.stateHome}/opencode"
+        "${config.xdg.cacheHome}/opencode"
+
+      ];
+    };
     network = {
-      allow_domain = [ "ai-lab.lan" ];
+      allow_domain = [
+        {
+          domain = "ai-lab.lan";
+          endpoints = [
+            {
+              method = "*";
+              path = "/v1/**";
+            }
+          ];
+          # endpoint_policy = {
+          #   approve = [
+          #     {
+          #       "method" = "*";
+          #       "path" = "/v1/**";
+          #       "reason" = "repository access";
+          #     }
+          #   ];
+          #   default = {
+          #     "decision" = "deny";
+          #   };
+          # };
+        }
+      ];
     };
   };
 
