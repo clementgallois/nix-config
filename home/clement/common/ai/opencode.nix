@@ -1,4 +1,9 @@
-{ pkgs, config, ... }:
+{
+  pkgs,
+  config,
+  lib,
+  ...
+}:
 let
   opencode-sandboxed = pkgs.writeShellApplication {
     name = "opencode";
@@ -12,6 +17,52 @@ let
         -- "${pkgs.opencode}/bin/opencode" --standalone "$@"
     '';
   };
+
+  profileBase = pkgs.writeText "opencode-lan-base.json" (
+    builtins.toJSON {
+      extends = [ "nolabs-ai/opencode" ];
+      # Should allow loopback for opencode
+      linux.isolate = {
+        network = true;
+        loopback = true;
+      };
+      filesystem = {
+        read = [
+          "/nix/store"
+          "/run/current-system"
+          "${config.xdg.configHome}/opencode"
+        ];
+        allow = [
+          "${config.xdg.dataHome}/opencode"
+          "${config.xdg.stateHome}/opencode"
+          "${config.xdg.cacheHome}/opencode"
+        ];
+      };
+      rollback = {
+        exclude_patterns = [
+          "${config.xdg.dataHome}/opencode"
+          "${config.xdg.stateHome}/opencode"
+          "${config.xdg.cacheHome}/opencode"
+        ];
+      };
+      network = {
+        credentials = [ "litellm" ];
+        custom_credentials.litellm = {
+          upstream = ""; # injected via home activation
+          credential_key = "file:///run/secrets/litellm_api_key";
+          inject_header = "Authorization";
+          credential_format = "Bearer {}";
+          env_var = "LITELLM_API_KEY";
+          endpoint_rules = [
+            {
+              method = "*";
+              path = "/v1/**";
+            }
+          ];
+        };
+      };
+    }
+  );
 in
 {
   home.packages = [ pkgs.nono ];
@@ -27,8 +78,8 @@ in
       provider.litellm = {
         npm = "@ai-sdk/openai-compatible";
         options = {
-          baseURL = "http://ai-lab.lan:4000/v1";
-          #baseURL = "{env:LITELLM_BASE_URL}";
+          # baseURL = "http://ai-lab.lan:4000/v1";
+          baseURL = "{env:LITELLM_BASE_URL}";
           apiKey = "{env:LITELLM_API_KEY}";
         };
         models.auto-router = {
@@ -51,61 +102,23 @@ in
     };
   };
 
-  xdg.configFile."nono/profiles/opencode-lan.json".text = builtins.toJSON {
-    extends = [ "nolabs-ai/opencode" ];
-    # extends = [ "default" ];
-    # Should allow loopback for opencode
-    linux.isolate = {
-      network = true;
-      loopback = true;
-    };
-    filesystem = {
-      read = [
-        "/nix/store"
-        "/run/current-system"
-        "${config.xdg.configHome}/opencode"
-      ];
-      allow = [
-        "${config.xdg.dataHome}/opencode"
-        "${config.xdg.stateHome}/opencode"
-        "${config.xdg.cacheHome}/opencode"
-      ];
-    };
-    rollback = {
-      exclude_patterns = [
-        "${config.xdg.dataHome}/opencode"
-        "${config.xdg.stateHome}/opencode"
-        "${config.xdg.cacheHome}/opencode"
-
-      ];
-    };
-    network = {
-      allow_domain = [
-        {
-          domain = "ai-lab.lan";
-          endpoints = [
-            {
-              method = "*";
-              path = "/v1/**";
-            }
-          ];
-          # endpoint_policy = {
-          #   approve = [
-          #     {
-          #       "method" = "*";
-          #       "path" = "/v1/**";
-          #       "reason" = "repository access";
-          #     }
-          #   ];
-          #   default = {
-          #     "decision" = "deny";
-          #   };
-          # };
-        }
-      ];
-    };
-  };
-
-  # Optionnel : si tu veux garder l'accès non sandboxé ponctuellement, `command opencode` contourne l'alias
-  #programs.zsh.shellAliases.opencode = "nono run --rollback --allow-cwd --profile opencode-lan -- opencode --standalone";
+  home.activation.nonoOpencodeProfile = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    if [[ -r /run/secrets/homelab_local_domain ]]; then
+      domain="$(< /run/secrets/homelab_local_domain)"
+      domain="''${domain//[[:space:]]/}"
+      profile_dir="${config.xdg.configHome}/nono/profiles"
+      profile_path="$profile_dir/opencode-lan.json"
+      mkdir -p "$profile_dir"
+      (
+        umask 077
+        ${pkgs.jq}/bin/jq \
+          --arg url "https://litellm.$domain" \
+          '.network.custom_credentials.litellm.upstream = $url' \
+          "${profileBase}" > "$profile_path.tmp"
+        mv -f "$profile_path.tmp" "$profile_path"
+      )
+    else
+      echo "Warning : /run/secrets/homelab_local_domain unreadable, opencode-lan.json was not updated." >&2
+    fi
+  '';
 }
