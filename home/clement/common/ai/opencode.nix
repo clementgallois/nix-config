@@ -11,44 +11,91 @@ let
     text = ''
       exec nono run \
         --rollback \
-        --allow-cwd \
         --profile opencode-lan \
-        --env-credential-map file:///run/secrets/litellm_api_key LITELLM_API_KEY \
         -- "${pkgs.opencode}/bin/opencode" --standalone "$@"
     '';
   };
 
   profileBase = pkgs.writeText "opencode-lan-base.json" (
     builtins.toJSON {
-      extends = [ "nolabs-ai/opencode" ];
-      # Should allow loopback for opencode
+      extends = [ "default" ];
+      groups.include = [
+        "nix_runtime"
+        "git_config"
+        "unlink_protection"
+        {
+          name = "linux_sysfs_read";
+          when = "linux";
+        }
+        # Keep only the runtimes you use in your projects
+        #   "node_runtime"
+        #   "rust_runtime"
+        #   "python_runtime"
+      ];
+      # Required on Linux Landlock V4+ for OpenCode v2 --standalone binding to 127.0.0.1:0
+      # linux.isolate = {
+      #   network = true;
+      #   loopback = true;
+      # };
+      # block most stuff
       linux.isolate = {
         network = true;
         loopback = true;
+        ipc = true;
+        uts = true;
+        # NONO 0.83 when update
+        # mounts = true;
+        # extra_masks = [
+        #   "/run/nscd"
+        #   "/run/systemd/resolve"
+        #   "/nix/var/nix/daemon-socket"
+        # ];
+      };
+      environment.set_vars = {
+        TMPDIR = "${config.xdg.cacheHome}/opencode/tmp";
+        BUN_TMPDIR = "${config.xdg.cacheHome}/opencode/tmp";
+      };
+      workdir = {
+        access = "readwrite";
       };
       filesystem = {
         read = [
-          "/nix/store"
-          "/run/current-system"
           "${config.xdg.configHome}/opencode"
+          # skills and plugin installed manually with nono pull nolabs-ai/opencode
+          # TODO maybe declarative config for those files
+          "${config.xdg.configHome}/nono/packages/nolabs-ai/opencode"
         ];
         allow = [
           "${config.xdg.dataHome}/opencode"
+          "${config.xdg.dataHome}/opentui"
           "${config.xdg.stateHome}/opencode"
           "${config.xdg.cacheHome}/opencode"
+        ];
+        suppress_save_prompt = [
+          "${config.home.homeDirectory}"
+          "/run/secrets"
         ];
       };
       rollback = {
         exclude_patterns = [
+          "node_modules"
+          ".next"
+          "__pycache__"
+          "target"
+          ".opencode"
           "${config.xdg.dataHome}/opencode"
+          "${config.xdg.dataHome}/opentui"
           "${config.xdg.stateHome}/opencode"
           "${config.xdg.cacheHome}/opencode"
         ];
+        exclude_globs = [ "*.tmp.[0-9]*.[0-9]*" ];
       };
       network = {
+        # invalid domain, otherwise no whitelist is activated
+        allow_domain = [ "proxy-deny-all.invalid" ];
         credentials = [ "litellm" ];
         custom_credentials.litellm = {
-          upstream = ""; # injected via home activation
+          upstream = ""; # injected out-of-store by home.activation
           credential_key = "file:///run/secrets/litellm_api_key";
           inject_header = "Authorization";
           credential_format = "Bearer {}";
@@ -78,13 +125,13 @@ in
       provider.litellm = {
         npm = "@ai-sdk/openai-compatible";
         options = {
-          # baseURL = "http://ai-lab.lan:4000/v1";
-          baseURL = "{env:LITELLM_BASE_URL}";
+          # nono injects LITELLM_BASE_URL (local reverse proxy) and a phantom token for LITELLM_API_KEY
+          baseURL = "{env:LITELLM_BASE_URL}/v1";
           apiKey = "{env:LITELLM_API_KEY}";
         };
         models.auto-router = {
           name = "Gemini Auto Router";
-          # Obligatoire sur un provider custom pour pouvoir envoyer des images/screenshots
+          # Required on a custom provider to send images/screenshots
           modalities = {
             input = [
               "text"
@@ -92,7 +139,7 @@ in
             ];
             output = [ "text" ];
           };
-          # Plafond volontaire à 200k (même si Gemini monte à 1M) pour déclencher la compaction tôt
+          # Intentional 200k cap (even though Gemini supports 1M) to trigger compaction early
           limit = {
             context = 200000;
             output = 65536;
@@ -102,7 +149,20 @@ in
     };
   };
 
+  xdg.configFile."opencode/AGENTS.md".text = ''
+    You are running inside a Linux OS-level sandbox (nono / Landlock) managed declaratively via NixOS.
+    - Only the current project working directory is writable, and outbound network access is blocked at the kernel level.
+    - For confirmed sandbox denials (`Permission denied`, `EACCES`, `Network unreachable`, `403`), do not retry in a loop or attempt `chmod`/workarounds.
+    - Never draft profiles in `profile-drafts` or suggest `nono profile promote`; simply report the blocked path so I can update my NixOS config.
+  '';
+
   home.activation.nonoOpencodeProfile = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    mkdir -p \
+      "${config.xdg.dataHome}/opencode" \
+      "${config.xdg.dataHome}/opentui" \
+      "${config.xdg.stateHome}/opencode" \
+      "${config.xdg.cacheHome}/opencode/tmp"
+
     if [[ -r /run/secrets/homelab_local_domain ]]; then
       domain="$(< /run/secrets/homelab_local_domain)"
       domain="''${domain//[[:space:]]/}"
@@ -118,7 +178,7 @@ in
         mv -f "$profile_path.tmp" "$profile_path"
       )
     else
-      echo "Warning : /run/secrets/homelab_local_domain unreadable, opencode-lan.json was not updated." >&2
+      echo "Warning: /run/secrets/homelab_local_domain is unreadable, opencode-lan.json was not updated." >&2
     fi
   '';
 }
