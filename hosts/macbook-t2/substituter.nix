@@ -13,19 +13,21 @@ in
       "flakes"
     ];
 
-    # Block compilation of t2 kernel if not available in cache
+    # Block local compilation of the T2 kernel if missing from cache
+    # Example: /nix/store/<32-char-hash>-linux-t2-6.18.55.drv
+    # Matches only the kernel and config builds, not wrappers like initrd or modulesTree
     pre-build-hook = pkgs.writeShellScript "block-local-t2-kernel-build" ''
       drv="$1"
-      case "$drv" in
-        *-initrd-*|*-modules-shrunk.drv)
-          exit 0
-          ;;
-        *-linux-t2-*.drv|*-linux-config-*.drv)
-          echo "linux t2 kernel unavaible in cache" >&2
-          echo "blocked compilation" >&2
-          exit 1
-          ;;
-      esac
+
+      hash='[a-z0-9]{32}'
+      blacklisted_pkg='(linux-t2|linux-config)'
+      version='[0-9.]+(-rc[0-9]+)?'
+      pattern="^/nix/store/$hash-$blacklisted_pkg-$version\.drv$"
+
+      if [[ "$drv" =~ $pattern ]]; then
+        echo "t2 kernel or config unavailable in cache: $drv" >&2
+        exit 1
+      fi
     '';
 
     # nixos adds cache.nixos.org at the very end so specifying that is not needed.
@@ -39,8 +41,6 @@ in
     # extra-trusted-substituters = substituters;
     trusted-users = [
       "root"
-      "@wheel"
-      "clement"
     ];
   };
 }
