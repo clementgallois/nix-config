@@ -38,18 +38,15 @@ let
       #   loopback = true;
       # };
       # block most stuff
-      linux.isolate = {
-        network = true;
-        loopback = true;
-        ipc = true;
-        uts = true;
-        # NONO 0.83 when update
-        # mounts = true;
-        # extra_masks = [
-        #   "/run/nscd"
-        #   "/run/systemd/resolve"
-        #   "/nix/var/nix/daemon-socket"
-        # ];
+      linux = {
+        af_unix_mediation = "pathname";
+        isolate = {
+          network = true;
+          loopback = true;
+          ipc = true;
+          uts = true;
+          mounts = true;
+        };
       };
       environment.set_vars = {
         TMPDIR = "${config.xdg.cacheHome}/opencode/tmp";
@@ -73,7 +70,8 @@ let
         ];
         suppress_save_prompt = [
           "${config.home.homeDirectory}"
-          "/run/secrets"
+          "/run"
+          "/nix/var/nix/daemon-socket"
         ];
       };
       rollback = {
