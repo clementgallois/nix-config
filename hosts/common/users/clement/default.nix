@@ -1,7 +1,6 @@
 {
   pkgs,
   config,
-  lib,
   inputs,
   ...
 }:
@@ -47,12 +46,6 @@ in
       sopsFile = ./secrets.yaml;
       neededForUsers = true;
     };
-  };
-
-  virtualisation.vmVariant = {
-    users.users.clement.hashedPasswordFile = lib.mkForce null;
-    users.users.clement.password = "nixos";
-    sops.secrets.clement_password.neededForUsers = lib.mkForce false;
   };
 
   # home-manager.users.clement = import "${inputs.self}/home/clement/${config.networking.hostName}.nix";
