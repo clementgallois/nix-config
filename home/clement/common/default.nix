@@ -36,6 +36,11 @@
 
   # enable xdg directory handling (~/.config)
   xdg.enable = true;
+  dconf.settings = {
+    "org/gnome/shell" = {
+      always-show-log-out = true;
+    };
+  };
 
   home = {
     username = lib.mkDefault "clement";
