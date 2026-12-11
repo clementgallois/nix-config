@@ -1,23 +1,22 @@
 { pkgs, ... }:
 let
+  defaultMangoConfig = ./mango-default.conf;
+
+  # Session config for Mango (Noctalia) only;
+  # Mango (Dux) uses the default ~/.config/mango/config.conf directly
   noctaliaConfig = pkgs.writeText "mango-noctalia.conf" ''
-    # Include the shared base Mango configuration (isolated from Dux)
-    source=~/.config/mango/common.conf
+    # 1. Upstream Mango defaults straight from the Nix package
+    source=${defaultMangoConfig}
 
-    # Export Wayland variables to user systemd/D-Bus once at startup
-    exec_once=dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP=mango
+    # 2. Nix-managed validated overrides (immutable)
+    source=/etc/mango/common.conf
 
-    # Bind Option (Alt) + Space to Noctalia launcher
+    # 3. Noctalia session launcher and autostart
     bind=Alt,space,spawn,noctalia msg panel-toggle launcher
-
-    # Start Noctalia once
     exec_once=noctalia
-  '';
 
-  mangoDuxLauncher = pkgs.writeShellScript "mango-dux-session" ''
-    # Run inside ~/.config/mango so relative ./dms/*.conf includes always resolve
-    cd "$HOME/.config/mango"
-    exec ${pkgs.mango}/bin/mango
+    # 4. Optional mutable scratchpad for live experiments (ignored if absent)
+    source_optional=~/.config/mango/local.conf
   '';
 
   mkSession =
@@ -43,20 +42,45 @@ let
         passthru.providedSessions = [ name ];
       };
     };
-
 in
 {
-
-  # Add mango inside gdm next to other WM
   programs.mango.enable = true;
 
-  # Install both desktop shells via their NixOS modules while keeping
-  # their systemd user services disabled so GDM sessions remain isolated
+  # Stable immutable path for validated overrides shared by both sessions
+  environment.etc."mango/common.conf".text = ''
+    # --- Display ---
+    monitor_rule=name:^eDP-1$,scale:1.333333
+    #other possible scaling
+    #monitor_rule=name:^eDP-1$,scale:1.25
+    #monitor_rule=name:^eDP-1$,scale:1.6
+
+    # --- Trackpad ---
+    trackpad_natural_scrolling=1
+    tap_to_click=1
+    trackpad_click_method=2
+
+    # --- Gestures ---
+    gesturebind=none,left,3,viewtoright,0
+    gesturebind=none,right,3,viewtoleft,0
+
+    # --- Keybinds ---
+    bind=Alt,Return,spawn,ghostty --gtk-single-instance=false
+    bind=SUPER,Return,spawn,ghostty --gtk-single-instance=false
+
+    # --- Steam & Gaming ---
+    tag_rule=id:9,layout_name:tile
+    window_rule=tags:9,app_id:^steam$
+    window_rule=is_floating:1,width:400,height:750,app_id:^steam$,title:^Friends List$
+    window_rule=tags:9,is_fullscreen:1,app_id:^steam_app_.*
+  '';
+
+  # Expose upstream Mango default config at a stable path for Dux's config.conf too
+  environment.etc."mango/default.conf".source = defaultMangoConfig;
+
+  # Keep systemd autostart disabled ONLY while testing both shells side by side
   programs.noctalia = {
     enable = true;
     systemd.enable = false;
-    # Enable once you remove gnome.nix (NetworkManager, Bluetooth, UPower, power profiles)
-    # recommendedServices.enable = true;
   };
 
   programs.dux-shell = {
@@ -73,7 +97,8 @@ in
     (mkSession {
       name = "mango-dux";
       displayName = "Mango (Dux)";
-      execCmd = "${mangoDuxLauncher}";
+      # No wrapper script needed: mango reads ~/.config/mango/config.conf natively
+      execCmd = "${pkgs.mango}/bin/mango";
     })
   ];
 }
