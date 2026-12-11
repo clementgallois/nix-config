@@ -18,8 +18,9 @@
 
     ../common/optional/virtualization.nix
 
+    ../common/optional/desktop-environment
     # gAmInG
-    ../common/steam.nix
+    ../common/optional/steam.nix
     # ../common/optional/prism.nix
 
     # wifi network conf

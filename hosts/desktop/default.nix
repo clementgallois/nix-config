@@ -15,6 +15,10 @@
 
     ../common/optional/virtualization.nix
 
+    ../common/optional/desktop-environment
+    # gAmInG
+    ../common/optional/steam.nix
+
     # wifi network conf
     ../common/optional/network
   ];

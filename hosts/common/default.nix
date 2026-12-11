@@ -14,11 +14,8 @@
     ./zsh.nix
     ./locale.nix
     ./audio-pipewire.nix
-    ./gnome.nix
-    ./mangowm.nix
     ./keymap.nix
     ./kdeconnect.nix
-    ./steam.nix
     ./scanner.nix
   ];
 
