@@ -55,9 +55,8 @@ in
     sops.secrets.clement_password.neededForUsers = lib.mkForce false;
   };
 
-  home-manager.backupFileExtension = "backup";
   # home-manager.users.clement = import "${inputs.self}/home/clement/${config.networking.hostName}.nix";
-  home-manager.users.clement = import "${inputs.self}/home/clement/desktop.nix";
+  home-manager.users.clement.imports = [ "${inputs.self}/home/clement/default.nix" ];
 
   #security.pam.services = {
   #swaylock = {};
