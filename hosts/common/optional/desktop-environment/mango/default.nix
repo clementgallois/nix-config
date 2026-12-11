@@ -15,6 +15,15 @@ let
     bind=Alt,space,spawn,noctalia msg panel-toggle launcher
     exec_once=noctalia
 
+    # handled by dux by default
+    # --- Keybinds ---
+    bind=Alt,Return,spawn,ghostty --gtk-single-instance=false
+    bind=SUPER,Return,spawn,ghostty --gtk-single-instance=false
+    # --- Gestures ---
+    gesturebind=none,left,3,viewtoright,0
+    gesturebind=none,right,3,viewtoleft,0
+
+
     # 4. Optional mutable scratchpad for live experiments (ignored if absent)
     source_optional=~/.config/mango/local.conf
   '';
@@ -58,14 +67,6 @@ in
     trackpad_natural_scrolling=1
     tap_to_click=1
     trackpad_click_method=2
-
-    # --- Gestures ---
-    gesturebind=none,left,3,viewtoright,0
-    gesturebind=none,right,3,viewtoleft,0
-
-    # --- Keybinds ---
-    bind=Alt,Return,spawn,ghostty --gtk-single-instance=false
-    bind=SUPER,Return,spawn,ghostty --gtk-single-instance=false
 
     # --- Steam & Gaming ---
     tag_rule=id:9,layout_name:tile

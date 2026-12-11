@@ -52,16 +52,16 @@
 
   programs.ghostty = {
     enable = true;
-    settings = {
-      font-family = "FiraCode Nerd Font";
-      font-size = 11;
-
-      # Padding for a cleaner look
-      window-padding-x = 10;
-      window-padding-y = 10;
-
-      window-decoration = true;
-      theme = "Dracula";
-    };
+    # settings = {
+    #   font-family = "FiraCode Nerd Font";
+    #   font-size = 11;
+    #
+    #   # Padding for a cleaner look
+    #   window-padding-x = 10;
+    #   window-padding-y = 10;
+    #
+    #   window-decoration = true;
+    #   theme = "Dracula";
+    # };
   };
 }
