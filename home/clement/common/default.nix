@@ -11,7 +11,7 @@
     ./nh.nix
     ./neovim
     ./kdeconnect.nix
-    ./shell.nix
+    ./terminal.nix
     ./firefox.nix
   ];
 
