@@ -161,6 +161,10 @@ in
     - Only the current project working directory is writable, and outbound network access is blocked at the kernel level.
     - For confirmed sandbox denials (`Permission denied`, `EACCES`, `Network unreachable`, `403`), do not retry in a loop or attempt `chmod`/workarounds.
     - Never draft profiles in `profile-drafts` or suggest `nono profile promote`; simply report the blocked path so I can update my NixOS config.
+
+    Personal preferences:
+    - Always converse and write explanations in French unless explicitly asked otherwise.
+    - Write all code elements exclusively in English (variable/function/class names, comments, docstrings, and commit messages).
   '';
 
   home.activation.nonoOpencodeProfile = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
