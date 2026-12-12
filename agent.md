@@ -20,14 +20,14 @@ This repository is a NixOS + Home Manager flake managing the daily-driver machin
 │   ├── common/                       # NixOS configuration shared across all hosts
 │   │   ├── default.nix               # Home Manager (NixOS module), fonts, PKI blacklist
 │   │   ├── users/clement/            # Declarative user account + sops secrets
-│   │   ├── optional/                 # Opt-in modules (networking, virtualization)
-│   │   └── *.nix                     # OpenSSH, sops, zsh, locale, pipewire, gnome, steam, vm_tweaks, keymap, scanner, kdeconnect
+│   │   ├── optional/                 # Opt-in modules (DEs, networking, Steam, virtualization)
+│   │   └── *.nix                     # OpenSSH, sops, zsh, locale, pipewire, keymap, scanner, kdeconnect
 │   ├── desktop/                      # Desktop PC (Intel CPU + AMD GPU + Nobara dual-boot)
 │   └── macbook-t2/                   # Intel MacBook T2 (LUKS, zram, Cachix, Broadcom firmware)
 └── home/
     └── clement/
-        ├── desktop.nix               # Home Manager entrypoint
-        └── common/                   # User config (zsh, nh, shell/terminals, firefox, neovim, ai/opencode, kdeconnect)
+        ├── default.nix               # Home Manager entrypoint
+        └── common/                   # User config (zsh, nh, terminals, firefox, neovim, ai/opencode, kdeconnect)
 ```
 
 ### Flake Inputs (`flake.nix`)
@@ -81,10 +81,9 @@ The configuration follows a **declarative, least-privilege, defense-in-depth** a
 - **Networking & Firewall**:
   - Home Wi-Fi uses **WPA3-Personal** (`key-mgmt = "sae"`).
   - NixOS firewall is enabled with minimal, explicit openings: KDE Connect (`1714-1764` TCP/UDP) and Steam (Remote Play / Dedicated Server).
-- **Virtualization, Containers & Nix VMs (`hosts/common/optional/virtualization.nix`, `hosts/common/vm_tweaks.nix`)**:
-  - **Podman** (with `dockerCompat = true`) instead of the privileged Docker daemon.
+- **Virtualization & USB (`hosts/common/optional/virtualization.nix`)**:
+  - **Podman** (with `dockerCompat = true`, inter-container DNS, and weekly `autoPrune`) instead of the privileged Docker daemon.
   - KVM / `libvirtd` + `virt-manager` + `qemu`.
-  - Nix VM testing support (`vm_tweaks.nix`: 4 GB RAM, 4 cores, `qemuGuest`, `spice-vdagentd`, plus a `vmVariant` password override `"nixos"` for `clement` in `hosts/common/users/clement/default.nix`).
   - Broad USB redirection is disabled (`spiceUSBRedirection` intentionally commented out) in favor of an **explicit `udev` whitelist** (only the Alfa ACH USB Wi-Fi adapter `0bda:8812`, group `kvm`, mode `0660`).
 - **Passwords & VPN**:
   - **Proton** ecosystem: `proton-pass` (Firefox's built-in password manager is disabled via `signon.rememberSignons = false`) and `proton-vpn`.
@@ -121,19 +120,26 @@ Minimizing telemetry, tracking, and metadata leakage is a core design priority:
 - **Keyboard** (`hosts/common/keymap.nix`, `hosts/macbook-t2/t2-touchbar.nix`):
   - `keyd` remaps `CapsLock` to `Escape` (tap) and `Control` (hold) globally.
   - **Intentional MacBook T2 exception**: `services.keyd.enable = lib.mkForce false;` is required on `macbook-t2` because enabling `keyd` breaks the `Fn` key interaction with the Touch Bar.
+  - US keyboard layout in Mango (`xkb_rules_layout=us`).
+- **Trackpad**: natural scrolling, tap-to-click, clickfinger (`trackpad_click_method=2`), 3- and 4-finger gestures configured in Mango.
 - **Fonts** (`hosts/common/default.nix`): `FiraCode Nerd Font` + `Noto Color Emoji`.
 
-### Desktop Environment (`hosts/common/gnome.nix`)
+### Desktop Environments (`hosts/common/optional/desktop-environment/`)
+A curated GNOME setup coexists with a Wayland tiling compositor currently under evaluation:
 - **GNOME** (via **GDM**):
   - Debloated (`gnome-initial-setup`, `core-apps`, `core-developer-tools`, `games`, `gnome-tour`, `gnome-user-docs` disabled).
   - Hand-picked modern GNOME apps (`nautilus` + `sushi`, `loupe`, `papers`, `decibels`, `showtime`, `simple-scan`, `baobab`, `snapshot`, `gnome-disks`, `seahorse`, `gnome-software` + `flatpak`).
-  - Declarative GNOME extensions: `gsconnect` (with `disable-extension-version-validation = true`) and `pip-on-top` (`stick = true` across workspaces).
+  - Declarative GNOME extensions: `gsconnect` (with `disable-extension-version-validation = true`) and `pip-on-top` (`stick = true` across workspaces). `always-show-log-out = true`.
+- **Mango WM** (Wayland/wlroots) — two side-by-side GDM sessions (`systemd` autostart disabled on both shells while testing side by side):
+  - `Mango (Noctalia)`: generated config sourcing upstream defaults + `/etc/mango/common.conf` + `~/.config/mango/noctalia.conf` + optional mutable `~/.config/mango/local.conf` scratchpad. Launcher on `Alt+Space`, `ghostty` on `Alt/Super+Return`.
+  - `Mango (Dux)`: reads `~/.config/mango/config.conf` natively.
+  - Shared overrides (`/etc/mango/common.conf`): `eDP-1` scaling at `1.333333`, trackpad settings, tag `9` dedicated to Steam (tile layout, floating `400x750` Friends List, fullscreen `steam_app_*` games).
 
 ### Shell, Terminals & CLI Tools
 - **Shell** (`home/clement/common/zsh.nix`): Zsh stored under `$XDG_CONFIG_HOME/zsh`, completion + autosuggestions + syntax highlighting, 100,000-line shared extended history (`ignoreSpace`, `ignoreDups`).
 - **CLI Tools**: `starship` (`truncate_to_repo = false`), `zoxide` (replaces `cd`), `fzf`, `pay-respects`, `nh`, `rclone`, `git`.
-- **Terminals** (`home/clement/common/shell.nix`):
-  - **Ghostty**: `FiraCode Nerd Font` size 11, padding 10x10, window decorations enabled, `Dracula` theme.
+- **Terminals** (`home/clement/common/terminal.nix`):
+  - **Ghostty**: default terminal in Mango (Noctalia & Dux), using upstream/shell-managed defaults (custom settings block commented out).
   - **Kitty**: `FiraCode Nerd Font` size 11, opaque background (`background_opacity = "1"`), padding 10, audio bell disabled, 10,000-line scrollback, `kitty-themes` installed.
 
 ### Editor: Neovim (`home/clement/common/neovim/`)
@@ -153,18 +159,18 @@ Minimizing telemetry, tracking, and metadata leakage is a core design priority:
 - **Firefox UX**: default browser (`xdg.mimeApps`), session restore on startup, native vertical tabs (`sidebar.verticalTabs = true`), minimal declarative toolbar layout.
 - **Audio / Peripherals**: **PipeWire** (`rtkit`, 32-bit ALSA, PulseAudio compat), **CUPS** printing, **SANE** scanning + `simple-scan`, phone integration via **KDE Connect / GSConnect**.
 - **Media**: `vlc`.
-- **Gaming** (`hosts/common/steam.nix`, `home/clement/common/default.nix`): Steam + `proton-ge-bin`, `gamemode` (softrealtime, `amd_performance_level = "high"`), `gamescope`, `mangohud`, `heroic`, `prismlauncher`.
+- **Gaming** (`hosts/common/optional/steam.nix`, `home/clement/common/default.nix`): Steam + `proton-ge-bin`, `gamemode` (softrealtime, `amd_performance_level = "high"`), `gamescope`, `mangohud`, `heroic`, `protontricks`, `prismlauncher`.
 
 ---
 
 ## 5. Known Caveats & Minor Technical Debt
 
 1. **Misleading comment in `hosts/common/keymap.nix`**: line 1 says `# remap tab to esc`, whereas the config actually remaps `capslock`.
-2. **AMD-specific `gamemode` settings in shared module**: `hosts/common/steam.nix` sets `amd_performance_level = "high"`, even though it is imported by `hosts/common/default.nix` (and thus applies to `macbook-t2` as well).
+2. **AMD-specific `gamemode` settings in shared module**: `hosts/common/optional/steam.nix` sets `amd_performance_level = "high"`, even though it is also imported by `macbook-t2`.
 3. **Unset timezone**: in `hosts/common/locale.nix`, both `time.timeZone` and `services.tzupdate.enable` are commented out.
 4. **Dead code in `autocmds.lua`**: lines 63-66 in `home/clement/common/neovim/lua/config/autocmds.lua` are unreachable because line 60 already returns on the same condition.
 5. **Typo in `t2-network-notification-fix.nix`** (currently commented out): `"unmannaged"` instead of `unmanaged-devices`.
-6. **Minor duplications**: `allowUnfree`, `experimental-features`, and `simple-scan` are declared in multiple modules; `programs.gnome-shell` is enabled inside `firefox.nix` and `kdeconnect.nix`.
+6. **Minor duplications**: `allowUnfree`, `experimental-features`, and `simple-scan` are declared in multiple modules; `programs.gnome-shell` is enabled inside `firefox.nix` and `kdeconnect.nix` (GNOME-coupled even when using Mango WM).
 
 ---
 
