@@ -119,7 +119,7 @@ in
       autoshare = false;
       autoupdate = false;
       model = "litellm/auto-router";
-      small_model = "litellm/auto-router";
+      small_model = "litellm/small_model";
       provider.litellm = {
         npm = "@ai-sdk/openai-compatible";
         options = {
@@ -127,20 +127,29 @@ in
           baseURL = "{env:LITELLM_BASE_URL}/v1";
           apiKey = "{env:LITELLM_API_KEY}";
         };
-        models.auto-router = {
-          name = "Gemini Auto Router";
-          # Required on a custom provider to send images/screenshots
-          modalities = {
-            input = [
-              "text"
-              "image"
-            ];
-            output = [ "text" ];
+        models = {
+          auto-router = {
+            name = "Litellm Auto Router";
+            # Required on a custom provider to send images/screenshots
+            modalities = {
+              input = [
+                "text"
+                "image"
+              ];
+              output = [ "text" ];
+            };
+            # Intentional 200k cap (even though Gemini supports 1M) to trigger compaction early
+            limit = {
+              context = 200000;
+              output = 65536;
+            };
           };
-          # Intentional 200k cap (even though Gemini supports 1M) to trigger compaction early
-          limit = {
-            context = 200000;
-            output = 65536;
+          "small_model" = {
+            name = "Small models configured in Litellm for basic task";
+            limit = {
+              context = 1000000;
+              output = 65536;
+            };
           };
         };
       };
