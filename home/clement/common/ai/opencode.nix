@@ -164,7 +164,10 @@ in
 
     Personal preferences:
     - Always converse and write explanations in French unless explicitly asked otherwise.
-    - Write all code elements exclusively in English (variable/function/class names, comments, docstrings, and commit messages).
+    - Write all code elements exclusively in English (identifiers, comments, docstrings, and commit messages).
+    - Keep diffs minimal and avoid unrequested edits, but briefly mention any worthwhile refactoring or flaw you spot so I can approve it first.
+    - For ambiguous or non-trivial multi-file tasks with trade-offs, briefly state your plan and ask before editing.
+    - Never claim a change works without verification: run only fast local, offline checks allowed by the sandbox (e.g., `git diff`, available linters); skip commands requiring network, root, or external daemons and state what remains for me to verify.
   '';
 
   home.activation.nonoOpencodeProfile = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
