@@ -23,6 +23,8 @@ let
     gesturebind=none,left,3,viewtoright,0
     gesturebind=none,right,3,viewtoleft,0
 
+    # Noctalia theme config
+    source_optional=~/.config/mango/noctalia.conf
 
     # 4. Optional mutable scratchpad for live experiments (ignored if absent)
     source_optional=~/.config/mango/local.conf
