@@ -78,6 +78,14 @@
   };
 
   networking.hostName = "macbook-t2"; # Define your hostname.
+
+  my.mango.extraConfig = ''
+    # --- Display ---
+    monitor_rule=name:^eDP-1$,scale:1.333333
+    # Other tested scaling values:
+    # monitor_rule=name:^eDP-1$,scale:1.25
+    # monitor_rule=name:^eDP-1$,scale:1.6
+  '';
   # networking.wireless.enable = true;  # Enables wireless support via wpa_supplicant.
   networking.firewall.checkReversePath = false;
   # Enable networking
