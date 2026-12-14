@@ -1,12 +1,9 @@
 {
-  config,
   lib,
   pkgs,
   ...
 }:
 let
-  cfg = config.my.mango;
-
   # Derive upstream defaults from pkgs.mango, stripping only bindings that
   # conflict with the shell launcher, terminal, and 3-finger swipe overrides
   defaultMangoConfig = pkgs.runCommand "mango-default.conf" { } ''
@@ -18,43 +15,19 @@ let
       ${pkgs.mango}/etc/mango/config.conf > "$out"
   '';
 
-  # Session config for Mango (Noctalia) only;
-  # Mango (Dux) reads ~/.config/mango/config.conf natively so Dux GUI edits work
-  noctaliaConfig = pkgs.writeText "mango-noctalia.conf" ''
-    # 1. Upstream Mango defaults derived from the Nix package
-    source=${defaultMangoConfig}
-
-    # 2. Nix-managed validated overrides (immutable)
-    source=/etc/mango/common.conf
-
-    # 3. Noctalia session launcher (Noctalia itself is managed by systemd)
-    bind=Alt,space,spawn,noctalia msg panel-toggle launcher
-
-    # Handled by Dux by default
-    # --- Keybinds ---
-    bind=Alt,Return,spawn,ghostty --gtk-single-instance=false
-    bind=SUPER,Return,spawn,ghostty --gtk-single-instance=false
-    # --- Gestures ---
-    gesturebind=none,left,3,viewtoright,0
-    gesturebind=none,right,3,viewtoleft,0
-
-    # Noctalia theme config
-    source_optional=~/.config/mango/noctalia.conf
-
-    # 4. Optional mutable scratchpad for live experiments (ignored if absent)
-    source_optional=~/.config/mango/local.conf
-  '';
-
   # Export MANGO_SHELL to systemd --user so only the chosen shell unit starts
   mkLauncher =
     {
       name,
       shell,
-      extraArgs ? "",
     }:
     pkgs.writeShellScript name ''
+      cfg_dir="''${XDG_CONFIG_HOME:-$HOME/.config}/mango"
+      ${pkgs.coreutils}/bin/mkdir -p "$cfg_dir"
+      ${pkgs.coreutils}/bin/ln -sfn "mango-${shell}.conf" "$cfg_dir/config.conf"
+
       ${pkgs.systemd}/bin/systemctl --user set-environment MANGO_SHELL=${shell}
-      exec ${pkgs.mango}/bin/mango ${extraArgs}
+      exec ${pkgs.mango}/bin/mango
     '';
 
   mkSession =
@@ -137,28 +110,6 @@ in
     };
 
     environment.etc = {
-      # Stable immutable path for validated overrides shared by both sessions
-      "mango/common.conf".text = ''
-        # --- Behavior ---
-        idle_inhibit_when_fullscreen=1
-
-        # --- Trackpad ---
-        trackpad_natural_scrolling=1
-        tap_to_click=1
-        trackpad_click_method=2
-
-        # --- Browser Picture-in-Picture (Firefox, Zen, Chromium, etc.) ---
-        window_rule=is_floating:1,is_global:1,is_overlay:1,title:^(Picture-in-Picture|Picture in picture)$
-
-        # --- Steam & Gaming ---
-        tag_rule=id:9,layout_name:tile
-        window_rule=tags:9,app_id:^steam$
-        window_rule=is_floating:1,width:400,height:750,app_id:^steam$,title:^Friends List$
-        window_rule=tags:9,is_fullscreen:1,app_id:^steam_app_.*
-        window_rule=tags:9,is_fullscreen:1,app_id:^gamescope$
-      ''
-      + lib.optionalString (cfg.extraConfig != "") "\n${cfg.extraConfig}\n";
-
       # Expose upstream Mango default config at a stable path for Dux's config.conf too
       "mango/default.conf".source = defaultMangoConfig;
     };
@@ -175,7 +126,6 @@ in
           execCmd = "${mkLauncher {
             name = "mango-noctalia-session";
             shell = "noctalia";
-            extraArgs = "-c ${noctaliaConfig}";
           }}";
         })
         (mkSession {
