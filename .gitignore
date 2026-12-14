@@ -7,6 +7,9 @@ result-*
 home/clement/common/neovim/lua/noctalia_ansi.lua
 home/clement/common/neovim/lua/matugen.lua
 home/clement/common/neovim/lua/noctalia_custom_matugen_theme.lua
-home/clement/common/neovim/lua/lualine/themes/dms.lua
+# home/clement/common/neovim/lua/lualine/themes/dms.lua
+# dms can generate this file
+# ignore the whole folder
+home/clement/common/neovim/lua/lualine/
 
 
