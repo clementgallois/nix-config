@@ -1,6 +1,7 @@
 {
   imports = [
     ./common
+    ./optional/desktop-environment
   ];
 
   # Red

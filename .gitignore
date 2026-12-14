@@ -4,3 +4,7 @@ result-*
 *.qcow2
 # Ignore automatically generated direnv output
 .direnv
+home/clement/common/neovim/lua/noctalia_ansi.lua
+home/clement/common/neovim/lua/matugen.lua
+home/clement/common/neovim/lua/noctalia_custom_matugen_theme.lua
+
