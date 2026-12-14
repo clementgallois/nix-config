@@ -26,6 +26,7 @@ function M.setup()
 			base0F = "#db4b4b", -- alt accent: deprecated, embedded
 		}
 
+	vim.o.background = is_light and "light" or "dark"
 	require("base16-colorscheme").setup({
 		-- Neutral surfaces and text (Material You)
 		base00 = "{{colors.surface.default.hex}}",
@@ -131,6 +132,32 @@ function M.setup()
 		{ fg = "{{colors.primary.default.hex}}", bg = "{{colors.surface_container_high.default.hex}}" }
 	)
 	hi("MiniPickMatchRanges", { fg = "{{colors.primary.default.hex}}", bold = true })
+
+	-- Clear existing BufferLine* groups so bufferline.nvim regenerates them on ColorScheme
+	for name, _ in pairs(vim.api.nvim_get_hl(0, {})) do
+		if vim.startswith(name, "BufferLine") then
+			vim.api.nvim_set_hl(0, name, {})
+		end
+	end
+
+	vim.g.colors_name = "noctalia_custom_matugen_theme"
+	vim.api.nvim_exec_autocmds("ColorScheme", { pattern = vim.g.colors_name, modeline = false })
+
+	-- Fallback if bufferline's ColorScheme autocmd did not rebuild highlights
+	if package.loaded["bufferline"] and next(vim.api.nvim_get_hl(0, { name = "BufferLineFill" })) == nil then
+		local ok_cfg, bl_cfg = pcall(require, "bufferline.config")
+		local ok_hl, bl_hl = pcall(require, "bufferline.highlights")
+		if ok_cfg and ok_hl and bl_cfg.update_highlights and bl_hl.set_all then
+			if bl_hl.reset_icon_hl_cache then
+				pcall(bl_hl.reset_icon_hl_cache)
+			end
+			pcall(bl_hl.set_all, bl_cfg.update_highlights())
+		end
+	end
+
+	pcall(vim.cmd.redrawtabline)
+	-- vim.api.nvim_exec_autocmds("ColorScheme", { modeline = false })
+	-- pcall(vim.cmd.redrawtabline)
 end
 
 -- Register a signal handler for SIGUSR1 (matugen updates).
