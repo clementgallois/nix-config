@@ -154,20 +154,7 @@ in
         		fallback = true,
         	},
         	spec = {
-            {
-              "LazyVim/LazyVim",
-              import = "lazyvim.plugins",
-              opts = {
-                colorscheme = function()
-                  local ok, matugen = pcall(require, 'noctalia_custom_matugen_theme')
-                  if ok then
-                    matugen.setup()
-                  else
-                    vim.cmd.colorscheme("tokyonight-night")
-                  end
-                end
-              }
-            },
+            { "LazyVim/LazyVim", import = "lazyvim.plugins", opts = { colorscheme = "tokyonight-night" } },
 
         		-- colorschemes
         		-- Not a fan of catppuccin so disable it
