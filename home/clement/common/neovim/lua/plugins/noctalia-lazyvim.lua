@@ -17,4 +17,9 @@ return {
 			colorscheme = "noctalia_custom_matugen_theme",
 		},
 	},
+	{
+		"RRethy/base16-nvim",
+		lazy = false,
+		priority = 1000,
+	},
 }
