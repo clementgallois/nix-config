@@ -1,6 +1,7 @@
 local is_light = "{{ mode }}" == "light"
 
 -- Fixed syntax palette (TokyoNight Night / Day) paired with dynamic Noctalia surfaces
+-- TODO:  see other colors palette (base16-tokyonight-terminal ?)
 local syntax = is_light
 		and {
 			base08 = "#f52a65", -- red: variables, errors, deleted
@@ -37,7 +38,13 @@ local c = {
 local editor_bg = is_light and c.surface or c.surface_low
 local picker_bg = is_light and c.surface_mid or c.surface
 
+-- Reset all highlight groups from any previous colorscheme before applying Base16
+vim.cmd("hi clear")
+if vim.fn.exists("syntax_on") == 1 then
+	vim.cmd("syntax reset")
+end
 vim.o.background = is_light and "light" or "dark"
+
 require("base16-colorscheme").setup({
 	-- Neutral surfaces and text (Material You)
 	-- base00 = "{{colors.surface.default.hex}}",
@@ -116,134 +123,68 @@ for _, group in ipairs({
 end
 -- Vertical separator between Explorer and editor (replaces the purple bar)
 hi("WinSeparator", { fg = c.outline, bg = editor_bg })
-hi("SnacksWinSeparator", { fg = c.outline, bg = editor_bg })
-hi("VertSplit", { fg = c.outline, bg = editor_bg })
+hi("SnacksWinSeparator", { link = "WinSeparator" })
+hi("VertSplit", { link = "WinSeparator" })
 
 -- Base tabline groups (override base16-nvim's lighter base01 defaults)
 hi("TabLineFill", { fg = c.fg_muted, bg = picker_bg })
 hi("TabLine", { fg = c.fg_muted, bg = picker_bg })
 hi("TabLineSel", { fg = c.fg, bg = editor_bg, bold = true })
 
-local warn = syntax.base0A -- use syntax.base0A for a lighter orange syntax.base09 for brighter (default is 0A)
-hi("DiagnosticWarn", { fg = warn })
-hi("DiagnosticSignWarn", { fg = warn })
-hi("DiagnosticVirtualTextWarn", { fg = warn })
-hi("DiagnosticFloatingWarn", { fg = warn })
+-- Warning colors
+-- base16 use purple by default
+-- use syntax.base0A for a lighter orange, syntax.base09 for brighter
+local warn = syntax.base09
+hi("DiagnosticWarn", { fg = warn }) -- default to magenta/purple
 hi("DiagnosticUnderlineWarn", { sp = warn, undercurl = true })
 hi("WarningMsg", { fg = warn })
--- snackpicker (file explorer) sync files status color to be same as lazygit (green)
-hi("Added", { fg = syntax.base0B })
-hi("SnacksPickerGitStatusStaged", { fg = syntax.base0B })
--- hi("Added", { fg = syntax.green })
--- hi("Changed", { fg = syntax.yellow })
--- hi("Removed", { fg = syntax.red })
--- hi("GitSignsAdd", { fg = syntax.green })
--- hi("GitSignsChange", { fg = syntax.yellow })
--- hi("GitSignsDelete", { fg = syntax.red })
--- hi("SnacksPickerGitStatusAdded", { fg = syntax.green })
--- hi("SnacksPickerGitStatusStaged", { fg = syntax.green })
--- hi("SnacksPickerGitStatusModified", { fg = syntax.yellow })
--- hi("SnacksPickerGitStatusRenamed", { fg = syntax.yellow })
--- hi("SnacksPickerGitStatusDeleted", { fg = syntax.red })
 
--- telescope.nvim
-hi("TelescopeNormal", { fg = "{{colors.on_surface.default.hex}}", bg = "{{colors.surface.default.hex}}" })
-hi("TelescopeBorder", { fg = "{{colors.outline.default.hex}}", bg = "{{colors.surface.default.hex}}" })
-hi("TelescopePromptNormal", {
-	fg = "{{colors.on_surface.default.hex}}",
-	bg = "{{colors.surface.default.hex}}",
-})
-hi("TelescopePromptBorder", {
-	fg = "{{colors.outline.default.hex}}",
-	bg = "{{colors.surface.default.hex}}",
-})
-hi("TelescopePromptPrefix", {
-	fg = "{{colors.primary.default.hex}}",
-	bg = "{{colors.surface.default.hex}}",
-})
-hi(
-	"TelescopePromptCounter",
-	{ fg = "{{colors.on_surface_variant.default.hex}}", bg = "{{colors.surface.default.hex}}" }
-)
-hi("TelescopePromptTitle", {
-	fg = "{{colors.surface.default.hex}}",
-	bg = "{{colors.primary.default.hex}}",
-})
-hi("TelescopePreviewTitle", {
-	fg = "{{colors.surface.default.hex}}",
-	bg = "{{colors.secondary.default.hex}}",
-})
-hi("TelescopeResultsTitle", {
-	fg = "{{colors.surface.default.hex}}",
-	bg = "{{colors.tertiary.default.hex}}",
-})
-hi(
-	"TelescopeSelection",
-	{ fg = "{{colors.on_surface.default.hex}}", bg = "{{colors.surface_container_high.default.hex}}" }
-)
-hi(
-	"TelescopeSelectionCaret",
-	{ fg = "{{colors.primary.default.hex}}", bg = "{{colors.surface_container_high.default.hex}}" }
-)
-hi("TelescopeMatching", { fg = "{{colors.primary.default.hex}}", bold = true })
+--
+-- Git status overrides
+--
+-- for snack explorer, gutter etc...
+local git = {
+	added = syntax.base0B, -- green: new / added files
+	staged = syntax.base0B, -- green: staged changes
+	modified = syntax.base09, -- bright orange: unstaged modifications
+	deleted = syntax.base08, -- red: deleted / merge conflicts
+	change_delete = syntax.base0E, -- magenta (or use syntax.base08 / syntax.base09)
+}
+-- Core Neovim groups
+hi("Added", { fg = git.added })
+hi("Changed", { fg = git.modified })
+hi("Removed", { fg = git.deleted })
+-- Git gutter (herited by gitsigns)
+hi("GitGutterAdd", { fg = git.added })
+hi("GitGutterChange", { fg = git.modified })
+hi("GitGutterDelete", { fg = git.deleted })
+hi("GitGutterChangeDelete", { fg = git.change_delete })
+-- Snacks Explorer / Picker Git status
+hi("SnacksPickerGitStatusStaged", { fg = git.staged }) --linked to DiagnosticHint (teal/cyan, set to green)
 
--- mini.pick
-hi("MiniPickNormal", { fg = "{{colors.on_surface.default.hex}}", bg = "{{colors.surface.default.hex}}" })
-hi("MiniPickBorder", { fg = "{{colors.outline.default.hex}}", bg = "{{colors.surface.default.hex}}" })
-hi("MiniPickPrompt", { fg = "{{colors.on_surface.default.hex}}", bg = "{{colors.surface.default.hex}}" })
-hi("MiniPickPromptPrefix", {
-	fg = "{{colors.primary.default.hex}}",
-	bg = "{{colors.surface.default.hex}}",
-})
-hi("MiniPickBorderText", { fg = "{{colors.surface.default.hex}}", bg = "{{colors.primary.default.hex}}" })
-hi(
-	"MiniPickMatchCurrent",
-	{ fg = "{{colors.on_surface.default.hex}}", bg = "{{colors.surface_container_high.default.hex}}" }
-)
-hi(
-	"MiniPickPromptCaret",
-	{ fg = "{{colors.primary.default.hex}}", bg = "{{colors.surface_container_high.default.hex}}" }
-)
-hi("MiniPickMatchRanges", { fg = "{{colors.primary.default.hex}}", bold = true })
+-- Subtle container background for inline LSP virtual text
+local diag_bg = c.surface_high
+hi("DiagnosticVirtualTextError", { fg = syntax.base08, bg = diag_bg })
+hi("DiagnosticVirtualTextWarn", { fg = warn, bg = diag_bg })
+hi("DiagnosticVirtualTextInfo", { fg = syntax.base0D, bg = diag_bg })
+hi("DiagnosticVirtualTextHint", { fg = syntax.base0C, bg = diag_bg })
 
--- Clear existing BufferLine* groups so bufferline.nvim regenerates them on ColorScheme
-for name, _ in pairs(vim.api.nvim_get_hl(0, {})) do
-	if
-		vim.startswith(name, "BufferLine")
-		or vim.startswith(name, "TroubleStatusLine")
-		or vim.startswith(name, "GitSigns")
-	then
-		vim.api.nvim_set_hl(0, name, {})
-	end
-end
+-- 3. Fixed TokyoNight syntax overrides
+-- local syntax_highlight = is_light
+-- 		and { keyword = "#9854f1", func = "#2e7de9", str = "#587539", num = "#b15c00", type = "#8c6c3e" }
+-- 	or { keyword = "#bb9af7", func = "#7aa2f7", str = "#9ece6a", num = "#ff9e64", type = "#e0af68" }
+-- hi("@keyword", { fg = syntax_highlight.keyword })
+-- hi("@function", { fg = syntax_highlight.func })
+-- hi("@function.call", { fg = syntax_highlight.func })
+-- hi("@function.method", { fg = syntax_highlight.func })
+-- hi("@string", { fg = syntax_highlight.str })
+-- hi("@number", { fg = syntax_highlight.num })
+-- hi("@boolean", { fg = syntax_highlight.num })
+-- hi("@type", { fg = syntax_highlight.type })
 
 local colors_name = "noctalia_custom_matugen_theme" -- must match colors/<name>.lua
 vim.g.colors_name = colors_name
 
-vim.schedule(function()
-	if vim.g.colors_name ~= colors_name then
-		return
-	end
-	hi("BufferLineFill", { fg = c.fg_muted, bg = picker_bg })
-	hi("BufferLineOffsetSeparator", { fg = c.outline, bg = picker_bg })
-	pcall(vim.cmd.redrawtabline)
-end)
--- Register a signal handler for SIGUSR1 (matugen updates)
--- if _G.__matugen_signal then
--- 	_G.__matugen_signal:stop()
--- 	_G.__matugen_signal:close()
--- end
---
--- local signal = vim.uv.new_signal()
--- _G.__matugen_signal = signal
--- signal:start(
--- 	"sigusr1",
--- 	vim.schedule_wrap(function()
--- 		if vim.g.colors_name == colors_name then
--- 			pcall(vim.cmd.colorscheme, colors_name)
--- 		end
--- 	end)
--- )
 ---------------------------------------------------------------------------
 -- SIGUSR1 handler. Noctalia sends this signal after rewriting the file so
 -- running Neovim sessions pick up new colours without restarting. The
