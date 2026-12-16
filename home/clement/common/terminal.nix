@@ -67,7 +67,6 @@
       window-padding-color = "extend";
       background-opacity = 0.95;
       background-opacity-cells = true;
-      background-blur-radius = 32;
 
       # Cursor & terminal behavior
       cursor-style-blink = true;
