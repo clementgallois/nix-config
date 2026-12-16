@@ -1,7 +1,30 @@
+-- Other possible palettes
+--
+-- local tokyonight = {
+-- 	base08 = "#f7768e", -- red: variables, errors, deleted
+-- 	base09 = "#ff9e64", -- orange: numbers, booleans, constants
+-- 	base0A = "#e0af68", -- yellow: types, classes, modified
+-- 	base0B = "#9ece6a", -- green: strings, added
+-- 	base0C = "#7dcfff", -- cyan: builtins, regex, escapes
+-- 	base0D = "#7aa2f7", -- blue: functions, methods, directories
+-- 	base0E = "#bb9af7", -- magenta: keywords
+-- 	base0F = "#db4b4b", -- alt accent: deprecated, embedded
+-- }
+-- local terminal_palette = {
+-- 	base08 = "{{colors.terminal_normal_red.default.hex}}", -- red: errors, deleted, variables
+-- 	base09 = "{{colors.terminal_bright_red.default.hex}}", -- orange/coral: numbers, booleans, constants
+-- 	base0A = "{{colors.terminal_normal_yellow.default.hex}}", -- yellow: types, classes, modified
+-- 	base0B = "{{colors.terminal_normal_green.default.hex}}", -- green: strings, added
+-- 	base0C = "{{colors.terminal_normal_cyan.default.hex}}", -- cyan: builtins, regex, escapes
+-- 	base0D = "{{colors.terminal_normal_blue.default.hex}}", -- blue: functions, methods, directories
+-- 	base0E = "{{colors.terminal_normal_magenta.default.hex}}", -- magenta: keywords
+-- 	base0F = "{{colors.terminal_bright_yellow.default.hex}}", -- alt accent: deprecated, embedded tags
+-- }
+-- NOTE: Noctalia generated terminal palette (even standard) is not always great (green/yellow similar)
+
 local is_light = "{{ mode }}" == "light"
 
--- Fixed syntax palette (TokyoNight Night / Day) paired with dynamic Noctalia surfaces
--- TODO:  see other colors palette (base16-tokyonight-terminal ?)
+-- Fixed syntax palette  paired with dynamic Noctalia surfaces
 local syntax = is_light
 		and {
 			base08 = "#f52a65", -- red: variables, errors, deleted
@@ -14,14 +37,14 @@ local syntax = is_light
 			base0F = "#c64343", -- alt accent: deprecated, embedded
 		}
 	or {
-		base08 = "#f7768e", -- red: variables, errors, deleted
-		base09 = "#ff9e64", -- orange: numbers, booleans, constants
-		base0A = "#e0af68", -- yellow: types, classes, modified
-		base0B = "#9ece6a", -- green: strings, added
-		base0C = "#7dcfff", -- cyan: builtins, regex, escapes
-		base0D = "#7aa2f7", -- blue: functions, methods, directories
-		base0E = "#bb9af7", -- magenta: keywords
-		base0F = "#db4b4b", -- alt accent: deprecated, embedded
+		base08 = "#ee6d85", -- red: variables, errors, deleted
+		base09 = "#f6955b", -- orange: numbers, booleans, constants
+		base0A = "#d7a65f", -- yellow: types, classes, modified
+		base0B = "#95c561", -- green: strings, added
+		base0C = "#38a89d", -- cyan: builtins, regex, escapes
+		base0D = "#7199ee", -- blue: functions, methods, directories
+		base0E = "#a485dd", -- magenta: keywords
+		base0F = "#773440", -- alt accent: deprecated, embedded
 	}
 
 local c = {
@@ -46,17 +69,8 @@ end
 vim.o.background = is_light and "light" or "dark"
 
 require("base16-colorscheme").setup({
-	-- Neutral surfaces and text (Material You)
-	-- base00 = "{{colors.surface.default.hex}}",
-	-- base01 = "{{colors.surface_container.default.hex}}",
-	-- base02 = "{{colors.surface_container_high.default.hex}}",
-	-- base03 = "{{colors.outline.default.hex}}",
-	-- base04 = "{{colors.on_surface_variant.default.hex}}",
-	-- base05 = "{{colors.on_surface.default.hex}}",
-	-- base06 = "{{colors.on_surface.default.hex}}",
-	-- base07 = "{{colors.on_background.default.hex}}",
 	base00 = editor_bg, -- editor and LazyVim dashboard background
-	base01 = c.surface_mid,
+	base01 = picker_bg,
 	base02 = c.surface_high,
 	base03 = c.outline,
 	base04 = c.fg_muted,
@@ -64,6 +78,7 @@ require("base16-colorscheme").setup({
 	base06 = c.fg,
 	base07 = "{{colors.on_background.default.hex}}",
 	-- Hardcoded syntax and semantic accents
+	-- Syntax, Git, and terminal accents (Standard ANSI palette)
 	base08 = syntax.base08,
 	base09 = syntax.base09,
 	base0A = syntax.base0A,
@@ -72,64 +87,31 @@ require("base16-colorscheme").setup({
 	base0D = syntax.base0D,
 	base0E = syntax.base0E,
 	base0F = syntax.base0F,
-	-- Syntax, Git, and terminal accents (Standard ANSI palette)
-	-- base08 = "{{colors.terminal_normal_red.default.hex}}", -- red: errors, deleted, variables
-	-- base09 = "{{colors.terminal_bright_red.default.hex}}", -- orange/coral: numbers, booleans, constants
-	-- base0A = "{{colors.terminal_normal_yellow.default.hex}}", -- yellow: types, classes, modified
-	-- base0B = "{{colors.terminal_normal_green.default.hex}}", -- green: strings, added
-	-- base0C = "{{colors.terminal_normal_cyan.default.hex}}", -- cyan: builtins, regex, escapes
-	-- base0D = "{{colors.terminal_normal_blue.default.hex}}", -- blue: functions, methods, directories
-	-- base0E = "{{colors.terminal_normal_magenta.default.hex}}", -- magenta: keywords
-	-- base0F = "{{colors.terminal_bright_yellow.default.hex}}", -- alt accent: deprecated, embedded tags
 })
 
 local hi = function(group, opts)
 	vim.api.nvim_set_hl(0, group, opts)
 end
 
--- Keep dashboard aligned with the editor, and darken the Explorer/Picker surface
-hi("SnacksDashboardNormal", { link = "Normal" })
-
-for _, group in ipairs({
-	"SnacksNormal",
-	"SnacksNormalNC",
-	"SnacksPicker",
-	"SnacksPickerNormal",
-	"SnacksPickerBox",
-	"SnacksPickerList",
-	"SnacksPickerInput",
-}) do
-	hi(group, { fg = c.fg, bg = picker_bg })
+-- Partial update (preserves existing fg/bg/style, resolving links if needed)
+local hi_patch = function(group, opts)
+	local current = vim.api.nvim_get_hl(0, { name = group, link = false })
+	vim.api.nvim_set_hl(0, group, vim.tbl_extend("force", current, opts))
 end
 
---
-for _, group in ipairs({
-	"SnacksPickerBorder",
-	"SnacksPickerBoxBorder",
-	"SnacksPickerListBorder",
-	"SnacksPickerTree",
-}) do
-	hi(group, { fg = c.outline, bg = picker_bg })
-end
-hi("SnacksPickerInputBorder", { fg = c.primary, bg = picker_bg })
+-- Floating windows (Which-Key, Noice, Lazy, Mason, LSP hover, blink.cmp)
+-- (Neovim falls back to Normal.bg if border/title bg is NONE)
+hi_patch("NormalFloat", { bg = picker_bg })
+hi_patch("FloatBorder", { fg = c.primary, bg = picker_bg })
+hi_patch("FloatTitle", { fg = c.primary, bg = picker_bg })
 
-for _, group in ipairs({
-	"SnacksPickerTitle",
-	"SnacksPickerBoxTitle",
-	"SnacksPickerListTitle",
-	"SnacksPickerInputTitle",
-}) do
-	hi(group, { fg = c.primary, bg = picker_bg, bold = true })
+-- Transparent gutter (blends with editor_bg in buffers and picker_bg in floats)
+for _, group in ipairs({ "LineNr", "CursorLineNr", "SignColumn", "FoldColumn" }) do
+	hi_patch(group, { bg = "NONE" })
 end
--- Vertical separator between Explorer and editor (replaces the purple bar)
-hi("WinSeparator", { fg = c.outline, bg = editor_bg })
-hi("SnacksWinSeparator", { link = "WinSeparator" })
-hi("VertSplit", { link = "WinSeparator" })
 
--- Base tabline groups (override base16-nvim's lighter base01 defaults)
-hi("TabLineFill", { fg = c.fg_muted, bg = picker_bg })
-hi("TabLine", { fg = c.fg_muted, bg = picker_bg })
-hi("TabLineSel", { fg = c.fg, bg = editor_bg, bold = true })
+-- Vertical separator between Explorer and editors (more discreet bar)
+hi_patch("WinSeparator", { fg = c.outline, bg = "NONE" })
 
 -- Warning colors
 -- base16 use purple by default
