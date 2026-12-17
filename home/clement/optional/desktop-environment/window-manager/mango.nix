@@ -23,7 +23,7 @@ let
     gesturebind=none,left,3,viewtoright,0
     gesturebind=none,right,3,viewtoleft,0
 
-    # 4. Noctalia theme and mutable scratchpad
+    # 4. Noctalia theme and mutable local config (for testing)
     source_optional=${config.xdg.configHome}/mango/noctalia.conf
     source_optional=${config.xdg.configHome}/mango/local.conf
   '';
@@ -42,7 +42,7 @@ let
     bind=NONE,XF86KbdBrightnessUp,spawn,dms ipc call brightness increment 10 "leds::white:kbd_backlight"
     bind=NONE,XF86KbdBrightnessDown,spawn,dms ipc call brightness decrement 10 "leds::white:kbd_backlight"
 
-    # 4. Mutable scratchpad
+    # 4. Mutable local config for testing
     source_optional=${config.xdg.configHome}/mango/local.conf
 
     # 5. Dux overrides (use explicit home paths so symlinks into /nix/store resolve cleanly)
@@ -70,10 +70,11 @@ in
     window_rule=is_floating:1,is_global:1,is_overlay:1,title:^(Picture-in-Picture|Picture in picture)$
 
     # --- Steam & Gaming ---
-    tag_rule=id:9,layout_name:tile
+    # Use monocle layout on tag 9 so games fill the screen without X11 fullscreen input bugs
+    tag_rule=id:9,layout_name:monocle
     window_rule=tags:9,app_id:^steam$
     window_rule=is_floating:1,width:400,height:750,app_id:^steam$,title:^Friends List$
-    window_rule=tags:9,is_fullscreen:1,app_id:^steam_app_.*
+    window_rule=tags:9,app_id:^steam_app_.*
     window_rule=tags:9,is_fullscreen:1,app_id:^gamescope$
   ''
   + lib.optionalString (hostExtraConfig != "") "\n${hostExtraConfig}\n";
@@ -85,6 +86,11 @@ in
     size = 24;
     x11.enable = true;
   };
+
+  home.packages = with pkgs; [
+    # used to set scaling in xwayland windows (steam, some electron app, etc...) and avoid some blur
+    xrdb # Use xorg.xrdb if you are still on NixOS 25.11
+  ];
 
   # Default applications outside GNOME
   xdg.mimeApps.defaultApplications = {

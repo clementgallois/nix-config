@@ -85,6 +85,10 @@
     # Other tested scaling values:
     # monitor_rule=name:^eDP-1$,scale:1.25
     # monitor_rule=name:^eDP-1$,scale:1.6
+    # -- monitor scale
+    xwayland_ignore_scale=1
+    # Match Xft.dpi to your scale factor (1.333333 * 96 = 128)
+    exec_once=echo "Xft.dpi: 128" | xrdb -merge
   '';
   # networking.wireless.enable = true;  # Enables wireless support via wpa_supplicant.
   networking.firewall.checkReversePath = false;
