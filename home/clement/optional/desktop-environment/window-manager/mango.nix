@@ -18,8 +18,8 @@ let
 
     # 3. Noctalia session launcher and overrides
     bind=Alt,space,spawn,noctalia msg panel-toggle launcher
-    bind=Alt,Return,spawn,ghostty --gtk-single-instance=false
-    bind=SUPER,Return,spawn,ghostty --gtk-single-instance=false
+    bind=Alt,Return,spawn,ghostty +new-window
+    bind=SUPER,Return,spawn,ghostty +new-window
     gesturebind=none,left,3,viewtoright,0
     gesturebind=none,right,3,viewtoleft,0
 
@@ -36,8 +36,8 @@ let
 
     # Handled by Dux by default
     # --- Keybinds ---
-    # bind=Alt,Return,spawn,ghostty --gtk-single-instance=false
-    # bind=SUPER,Return,spawn,ghostty --gtk-single-instance=false
+    # bind=Alt,Return,spawn,ghostty +new-window
+    # bind=SUPER,Return,spawn,ghostty +new-window
     # 3. Keyboard brightness
     bind=NONE,XF86KbdBrightnessUp,spawn,dms ipc call brightness increment 10 "leds::white:kbd_backlight"
     bind=NONE,XF86KbdBrightnessDown,spawn,dms ipc call brightness decrement 10 "leds::white:kbd_backlight"
