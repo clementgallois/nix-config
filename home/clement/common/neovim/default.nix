@@ -35,6 +35,8 @@ in
       lua-language-server
       stylua
 
+      imagemagick
+      ghostscript # Required only when rendering PDF files
       # NIX old formater
       # nil
       # nixfmt

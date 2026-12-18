@@ -54,6 +54,7 @@
       rclone
       prismlauncher
       proton-vpn
+      imagemagick
     ];
 
     # persistence = {
