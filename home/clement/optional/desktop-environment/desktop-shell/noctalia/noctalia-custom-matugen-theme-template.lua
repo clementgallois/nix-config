@@ -10,17 +10,6 @@
 -- 	base0E = "#bb9af7", -- magenta: keywords
 -- 	base0F = "#db4b4b", -- alt accent: deprecated, embedded
 -- }
--- local terminal_palette = {
--- 	base08 = "{{colors.terminal_normal_red.default.hex}}", -- red: errors, deleted, variables
--- 	base09 = "{{colors.terminal_bright_red.default.hex}}", -- orange/coral: numbers, booleans, constants
--- 	base0A = "{{colors.terminal_normal_yellow.default.hex}}", -- yellow: types, classes, modified
--- 	base0B = "{{colors.terminal_normal_green.default.hex}}", -- green: strings, added
--- 	base0C = "{{colors.terminal_normal_cyan.default.hex}}", -- cyan: builtins, regex, escapes
--- 	base0D = "{{colors.terminal_normal_blue.default.hex}}", -- blue: functions, methods, directories
--- 	base0E = "{{colors.terminal_normal_magenta.default.hex}}", -- magenta: keywords
--- 	base0F = "{{colors.terminal_bright_yellow.default.hex}}", -- alt accent: deprecated, embedded tags
--- }
--- NOTE: Noctalia generated terminal palette (even standard) is not always great (green/yellow similar)
 
 local is_light = "{{ mode }}" == "light"
 
