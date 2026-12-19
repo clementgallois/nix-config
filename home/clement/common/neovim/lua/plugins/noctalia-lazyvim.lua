@@ -22,17 +22,11 @@ vim.api.nvim_create_autocmd("ColorScheme", {
 	callback = apply_noctalia_overrides,
 })
 
-if vim.g.colors_name == "noctalia" then
+if vim.g.colors_name == "noctalia_custom_matugen_theme" then
 	apply_noctalia_overrides()
 end
 
 return {
-	{
-		"LazyVim/LazyVim",
-		opts = {
-			colorscheme = "noctalia_custom_matugen_theme",
-		},
-	},
 	{
 		"RRethy/base16-nvim",
 		lazy = false,

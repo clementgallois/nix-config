@@ -121,6 +121,15 @@ in
             name = "dracula";
             path = dracula-vim;
           }
+          {
+            name = "base46";
+            path = pkgs.fetchFromGitHub {
+              owner = "duxlabs-dev";
+              repo = "base46";
+              rev = "v3.0"; # keep the rev you used
+              hash = "sha256-B/S9RO+WvAz6A+3PbxThE+uvXpFS0ogMTt9KoXyNi/o="; # keep the hash from your previous build
+            };
+          }
           base16-nvim
         ];
 
