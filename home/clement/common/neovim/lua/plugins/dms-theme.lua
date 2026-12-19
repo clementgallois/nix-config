@@ -9,8 +9,6 @@ local hi_patch = function(group, opts)
 	vim.api.nvim_set_hl(0, group, vim.tbl_extend("force", current, opts))
 end
 
-local last_patched_theme
-
 local function apply_dms_overrides()
 	if false then
 		return
@@ -19,49 +17,56 @@ local function apply_dms_overrides()
 	local colors = require("base46.colors")
 
 	local theme = base46.theme_tables["dms"]
-	if not theme or theme.type ~= "dark" or theme._bg_patched then
+	if not theme or theme.type ~= "dark" or rawget(theme, "_dms_patched") then
 		return
 	end
 
 	local surface = theme.base_30.black
-	-- Shift lightness by +4% (adjust between 2 and 6 to taste)
-	local new_bg = colors.change_hex_lightness(surface, 4)
-	if not new_bg then
-		return
-	end
+	local b30 = theme.base_30
+	local b16 = theme.base_16
+
+	-- Shift lightness by +2% (adjust between 2 and 6 to taste)
+	local new_bg = colors.change_hex_lightness(surface, 2) or surface
 	theme = base46.theme_set_bg(theme, new_bg)
-	-- Keep floats on the original Matugen surface instead of darkening further
-	theme.base_30.darker_black = surface
-	theme._bg_patched = true
+
+	-- Keep floats aligned with the active palette
+	b30.darker_black = surface
+
+	-- Statusline 2% darker than float (separation from snackspicker)
+	b30.statusline_bg = colors.change_hex_lightness(surface, -2) or surface -- b30.darker_black
+
+	-- fix some colors
+	b30.lightbg = b30.one_bg
+	b30.line = b30.one_bg2
+	b16.base01 = b30.black2
+	b16.base02 = b30.one_bg
+
+	-- Neutralize tinted grays using base46's built-in HSL desaturation
+	for _, key in ipairs({ "grey", "grey_fg", "grey_fg2", "light_grey", "white" }) do
+		b30[key] = colors.change_hex_saturation(b30[key], -100) or b30[key]
+	end
+	for _, key in ipairs({ "base03", "base04", "base05" }) do
+		b16[key] = colors.change_hex_saturation(b16[key], -100) or b16[key]
+	end
+	-- Hiher contrast for colors
+	-- for _, key in ipairs({ "green", "vibrant_green", "blue", "purple" }) do
+	-- 	b30[key] = colors.change_hex_saturation(b30[key], 15) or b30[key]
+	-- end
+	-- for _, key in ipairs({ "base08", "base09", "base0A", "base0B", "base0C", "base0D", "base0E", "base0F" }) do
+	-- 	b16[key] = colors.change_hex_saturation(b16[key], 15) or b16[key]
+	-- end
+	-- Mark via rawset to persist across config reloads without LuaLS inject-field warnings
+	rawset(theme, "_dms_patched", true)
 
 	base46.theme_tables["dms"] = theme
 	base46.load("dms")
 	vim.g.colors_name = "dms"
-	-- local c = {
-	-- 	surface = "#15130c",
-	-- 	surface_low = "#1d1c13",
-	-- 	surface_mid = "#212017",
-	-- 	surface_high = "#2c2a21",
-	-- 	outline = "#959181",
-	-- 	fg = "#e7e2d5",
-	-- 	fg_muted = "#ccc6b5",
-	-- 	primary = "#d5c871",
-	-- }
-	-- local picker_bg = c.surface
-	-- local edito_bg = c.surface_low
-	-- hi_patch("Normal", { bg = edito_bg })
-	-- hi_patch("NormalFloat", { bg = picker_bg })
-	-- hi_patch("FloatBorder", { fg = c.primary, bg = picker_bg })
-	-- hi_patch("FloatTitle", { fg = c.primary, bg = picker_bg })
-	-- -- Transparent gutter (blends with editor_bg in buffers and picker_bg in floats)
-	-- for _, group in ipairs({ "LineNr", "CursorLineNr", "SignColumn", "FoldColumn" }) do
-	-- 	hi_patch(group, { bg = "NONE" })
-	-- end
-	--
-	-- Terminal Background opacity
-	-- for _, group in ipairs({ "Normal", "NormalNC", "EndOfBuffer" }) do
-	-- 	hi_patch(group, { bg = "NONE" })
-	-- end
+
+	if package.loaded["lualine"] then
+		package.loaded["lualine.themes.dms"] = nil
+		local lualine = require("lualine")
+		lualine.setup(lualine.get_config())
+	end
 end
 
 vim.api.nvim_create_autocmd("ColorScheme", {
@@ -81,16 +86,21 @@ return {
 		opts = {
 			integrations = {
 				bufferline = false,
+				tbline = false,
+				statusline = false,
 			},
 			hl_override = {
-				-- Use base_30 palette keys so overrides adapt to dark/light mode
-				-- Normal = { bg = "black" },
-				-- NormalFloat = { bg = "darker_black" },
-				-- FloatBorder = { fg = "blue", bg = "black" },
-				-- LineNr = { bg = "NONE" },
-				-- CursorLineNr = { bg = "NONE" },
-				-- SignColumn = { bg = "NONE" },
-				-- FoldColumn = { bg = "NONE" },
+				Directory = { fg = "blue" },
+				FloatTitle = { link = "FloatBorder" },
+				-- Lighten editor background dynamically (+4% from Matugen `surface`)
+				-- Normal = { bg = { "black", 2 } },
+				-- NormalNC = { bg = { "black", 2 } },
+				-- EndOfBuffer = { bg = { "black", 2 } },
+
+				-- Pin floats to exact Matugen `surface` instead of `darker_black` (-6%)
+				-- NormalFloat = { bg = { "black", 0 } },
+				-- FloatBorder = { fg = "blue", bg = { "black", 0 } },
+				-- FloatTitle = { fg = "blue", bg = { "black", 0 } },
 			},
 		},
 	},
