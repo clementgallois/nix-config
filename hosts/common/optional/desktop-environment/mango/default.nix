@@ -26,8 +26,19 @@ let
       ${pkgs.coreutils}/bin/mkdir -p "$cfg_dir"
       ${pkgs.coreutils}/bin/ln -sfn "mango-${shell}.conf" "$cfg_dir/config.conf"
 
+      cleanup() {
+        ${pkgs.systemd}/bin/systemctl --user stop mango-session.target graphical-session.target || true
+        ${pkgs.systemd}/bin/systemctl --user unset-environment MANGO_SHELL WAYLAND_DISPLAY DISPLAY XDG_SESSION_ID || true
+      }
+      trap cleanup EXIT
+
+      ${pkgs.systemd}/bin/systemctl --user import-environment XDG_SESSION_ID
       ${pkgs.systemd}/bin/systemctl --user set-environment MANGO_SHELL=${shell}
-      exec ${pkgs.mango}/bin/mango
+
+      ${pkgs.mango}/bin/mango &
+      mango_pid=$!
+      trap 'kill -TERM "$mango_pid" 2>/dev/null || true' TERM INT
+      wait "$mango_pid"
     '';
 
   mkSession =
