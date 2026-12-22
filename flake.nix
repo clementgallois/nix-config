@@ -2,8 +2,9 @@
   description = "A very basic flake";
 
   inputs = {
-    nixpkgs.url = "https://channels.nixos.org/nixos-unstable/nixexprs.tar.zst";
-    # nixpkgs.url = "https://channels.nixos.org/nixos-26.05/nixexprs.tar.zst";
+    # nixpkgs.url = "https://channels.nixos.org/nixos-unstable/nixexprs.tar.zst";
+    #
+    nixpkgs.url = "https://releases.nixos.org/nixos/unstable/nixos-27.05pre1143173.0e38b80e8995/nixexprs.tar.zst";
     home-manager = {
       url = "github:nix-community/home-manager";
       # url = "github:nix-community/home-manager/release-26.05";
