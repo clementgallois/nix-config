@@ -101,8 +101,6 @@ in
       };
     };
 
-    security.polkit.enable = lib.mkDefault true;
-
     # Let browsers use native Wayland idle-inhibit instead of gtk portal's no-op
     xdg.portal.config.mango."org.freedesktop.impl.portal.Inhibit" = lib.mkForce [ "none" ];
 
@@ -129,8 +127,6 @@ in
     };
 
     services = {
-      gnome.gnome-keyring.enable = lib.mkDefault true;
-      gvfs.enable = lib.mkDefault true;
       xserver.desktopManager.runXdgAutostartIfNone = lib.mkDefault true;
 
       displayManager.sessionPackages = [
