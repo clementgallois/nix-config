@@ -1,6 +1,7 @@
 {
   lib,
   pkgs,
+  inputs,
   ...
 }:
 let
@@ -91,6 +92,8 @@ in
 
       dux-shell = {
         enable = true;
+
+        package = inputs.dms.packages.${pkgs.stdenv.hostPlatform.system}.default;
         systemd = {
           enable = true;
           target = "mango-session.target";
