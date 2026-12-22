@@ -1,7 +1,7 @@
 { lib, ... }:
 {
   imports = [
-    ./gnome
+    ./gnome/specialisation.nix
     ./mango
     ./display-manager
   ];

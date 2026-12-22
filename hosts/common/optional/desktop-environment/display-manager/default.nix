@@ -1,5 +1,5 @@
 {
   imports = [
-    ./gdm.nix
+    ./regreet.nix
   ];
 }
