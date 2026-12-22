@@ -6,6 +6,7 @@
 }:
 {
   imports = [
+    ./desktop
     ./ai
     ./zsh.nix
     ./nh.nix
