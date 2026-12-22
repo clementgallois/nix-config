@@ -4,11 +4,6 @@
     desktopManager.gnome = {
       enable = true;
     };
-    displayManager.gdm = {
-      enable = true;
-    };
-    # Enable touchpad/mouse support (enabled default in most desktopManager).
-    #libinput.enable = true;
   };
 
   # remove stuff
