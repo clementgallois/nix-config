@@ -3,6 +3,7 @@
   inputs,
   outputs,
   pkgs,
+  config,
   ...
 }:
 {
@@ -51,6 +52,24 @@
     };
   };
 
+  sops.secrets."nix_github_access_token" = {
+    # for convenience but should be moved as secret are not specific to the user anymore
+    sopsFile = ./users/clement/secrets.yaml;
+  };
+
+  sops.templates."nix-access-tokens.conf" = {
+    content = ''
+      access-tokens = github.com=${config.sops.placeholder."nix_github_access_token"}
+    '';
+    # Readable by both nix-daemon (root) and wheel users (nh, nix flake update)
+    mode = "0440";
+    group = "wheel";
+  };
+
+  # Leading '!' avoids failing before sops renders the template on first boot
+  nix.extraOptions = ''
+    !include ${config.sops.templates."nix-access-tokens.conf".path}
+  '';
   #hardware.enableRedistributableFirmware = true;
   #networking.domain = "m7.rs";
 

@@ -18,7 +18,7 @@
 
     # private repo containing firmwares needed for macbook t2
     brcm-firmware = {
-      url = "git+ssh://git@github.com/clementgallois/brcm-firmware.git?ref=main";
+      url = "github:clementgallois/brcm-firmware/main";
       flake = false;
     };
     # secrets for nix
