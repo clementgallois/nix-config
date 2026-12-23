@@ -64,6 +64,27 @@
         efiSysMountPoint = "/boot";
       };
     };
+    plymouth = {
+      enable = true;
+      # Default "bgrt" theme shows the vendor logo + a clean graphical LUKS password box
+      theme = "tribar";
+      # Scale UI for HiDPI panels (e.g. MacBook Retina); omit or set to 1 on 1080p screens
+      extraConfig = ''
+        [Daemon]
+        DeviceScale=2
+      '';
+    };
+    consoleLogLevel = 3;
+    kernelParams = [
+      "quiet"
+      "rd.udev.log_level=3"
+      "rd.systemd.show_status=auto"
+    ];
+    # Hide the OS choice for bootloaders.
+    # It's still possible to open the bootloader list by pressing any key
+    # It will just not appear on screen unless a key is pressed (like space ?)
+    loader.timeout = 0;
+
     # Blacklist the broken hardware clock module.
     # The system will rely entirely on systemd-timesyncd's saved time and NTP.
     # https://github.com/t2linux/fedora/pull/55#issuecomment-5535313054
