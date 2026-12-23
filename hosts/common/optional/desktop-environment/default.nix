@@ -20,4 +20,7 @@
   programs.dconf.enable = lib.mkDefault true;
   # Virtual filesystem for GTK file managers (Trash, SMB/SFTP mounts, MTP phones); removable if you move off GTK file managers
   services.gvfs.enable = lib.mkDefault true;
+
+  # Maybe
+  # services.hardware.bolt.enable = true; # thunderbolt 3 ?
 }
