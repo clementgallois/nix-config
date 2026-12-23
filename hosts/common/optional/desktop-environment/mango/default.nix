@@ -36,7 +36,7 @@ let
       ${pkgs.systemd}/bin/systemctl --user import-environment XDG_SESSION_ID
       ${pkgs.systemd}/bin/systemctl --user set-environment MANGO_SHELL=${shell}
 
-      ${pkgs.mango}/bin/mango &
+      ${pkgs.systemd}/bin/systemd-cat -t mango ${pkgs.mango}/bin/mango &
       mango_pid=$!
       trap 'kill -TERM "$mango_pid" 2>/dev/null || true' TERM INT
       wait "$mango_pid"
