@@ -40,8 +40,6 @@
       inter
       noto-fonts
       noto-fonts-color-emoji
-      maple-mono.NF-unhinted
-      maple-mono.NormalNL-NF-unhinted
     ];
     fontconfig.defaultFonts = {
       sansSerif = [

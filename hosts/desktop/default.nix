@@ -50,6 +50,25 @@
     };
   };
 
+  fonts.packages = with pkgs; [
+    maple-mono.NF
+    maple-mono.NormalNL-NF
+  ];
+  fonts.fontconfig = {
+    enable = true;
+    antialias = true;
+    hinting = {
+      enable = true;
+      # Use "medium" or "full" so FreeType honors Maple Mono's native TrueType hints
+      style = "full";
+    };
+    subpixel = {
+      # Use "rgb" for IPS/VA LCD panels; set "none" for OLED/QD-OLED panels
+      rgba = "rgb";
+      lcdfilter = "default";
+    };
+  };
+
   networking.hostName = "desktop"; # Define your hostname.
   # networking.wireless.enable = true;  # Enables wireless support via wpa_supplicant.
 

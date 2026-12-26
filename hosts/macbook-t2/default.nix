@@ -100,6 +100,11 @@
 
   networking.hostName = "macbook-t2"; # Define your hostname.
 
+  fonts.packages = with pkgs; [
+    maple-mono.NF-unhinted
+    maple-mono.NormalNL-NF-unhinted
+  ];
+
   my.mango.extraConfig = ''
     # --- Display ---
     monitor_rule=name:^eDP-1$,scale:1.333333
