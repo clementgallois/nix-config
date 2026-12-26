@@ -1,7 +1,6 @@
 {
   pkgs,
   config,
-  lib,
   inputs,
   ...
 }:
@@ -49,15 +48,8 @@ in
     };
   };
 
-  virtualisation.vmVariant = {
-    users.users.clement.hashedPasswordFile = lib.mkForce null;
-    users.users.clement.password = "nixos";
-    sops.secrets.clement_password.neededForUsers = lib.mkForce false;
-  };
-
-  home-manager.backupFileExtension = "backup";
   # home-manager.users.clement = import "${inputs.self}/home/clement/${config.networking.hostName}.nix";
-  home-manager.users.clement = import "${inputs.self}/home/clement/desktop.nix";
+  home-manager.users.clement.imports = [ "${inputs.self}/home/clement/default.nix" ];
 
   #security.pam.services = {
   #swaylock = {};

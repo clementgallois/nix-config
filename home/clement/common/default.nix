@@ -6,12 +6,13 @@
 }:
 {
   imports = [
+    ./desktop
     ./ai
     ./zsh.nix
     ./nh.nix
     ./neovim
     ./kdeconnect.nix
-    ./shell.nix
+    ./terminal.nix
     ./firefox.nix
   ];
 
@@ -36,6 +37,11 @@
 
   # enable xdg directory handling (~/.config)
   xdg.enable = true;
+  dconf.settings = {
+    "org/gnome/shell" = {
+      always-show-log-out = true;
+    };
+  };
 
   home = {
     username = lib.mkDefault "clement";
@@ -49,6 +55,7 @@
       rclone
       prismlauncher
       proton-vpn
+      imagemagick
     ];
 
     # persistence = {

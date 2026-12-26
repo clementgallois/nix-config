@@ -3,7 +3,7 @@
 
   inputs = {
     nixpkgs.url = "https://channels.nixos.org/nixos-unstable/nixexprs.tar.zst";
-    # nixpkgs.url = "https://channels.nixos.org/nixos-26.05/nixexprs.tar.zst";
+    # nixpkgs.url = "https://releases.nixos.org/nixos/unstable/nixos-27.05pre1143173.0e38b80e8995/nixexprs.tar.zst";
     home-manager = {
       url = "github:nix-community/home-manager";
       # url = "github:nix-community/home-manager/release-26.05";
@@ -27,6 +27,11 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # latest version of duxshell (2.2) for performance improvement
+    # dms = {
+    #   url = "github:duxlabs-dev/dux-shell/stable";
+    #   inputs.nixpkgs.follows = "nixpkgs";
+    # };
     # Firefox Addons, packaged with nix
     firefox-addons = {
       url = "git+https://gitlab.com/rycee/nur-expressions.git?dir=pkgs/firefox-addons";
@@ -42,7 +47,12 @@
       brcm-firmware,
       ...
     }@inputs:
+    let
+      inherit (self) outputs;
+    in
     {
+      overlays = import ./overlays { inherit inputs outputs; };
+
       nixosConfigurations = {
         "desktop" = nixpkgs.lib.nixosSystem {
           modules = [ ./hosts/desktop ];

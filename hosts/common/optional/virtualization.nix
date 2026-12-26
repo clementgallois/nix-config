@@ -8,7 +8,13 @@
     dockerCompat = true;
 
     # Required for containers under podman-compose to be able to talk to each other
-    # defaultNetwork.settings.dns_enabled = true;
+    defaultNetwork.settings.dns_enabled = true;
+
+    # Periodically remove unused images and containers to save disk space
+    autoPrune = {
+      enable = true;
+      dates = "weekly";
+    };
   };
 
   # Useful packages for container management
@@ -19,25 +25,6 @@
     #vm
     qemu
   ];
-
-  # use kata micro vm for containers
-  # can fallback to a standard, lightweight container using the default OCI runtime
-  # with: podman run --runtime=crun [...]
-  #environment.systemPackages = with pkgs; [
-  #  kata-runtime
-  #];
-
-  #   virtualisation.containers.containersConf.settings = {
-  #     engine = {
-  #       # Set Kata as the default runtime for all containers
-  #       runtime = "kata";
-  #       runtimes = {
-  #         kata = [
-  #           "${pkgs.kata-runtime}/bin/kata-runtime"
-  #         ];
-  #       };
-  #     };
-  #   };
 
   ## Virtual machine
   virtualisation.libvirtd.enable = true;

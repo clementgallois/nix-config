@@ -18,8 +18,9 @@
 
     ../common/optional/virtualization.nix
 
+    ../common/optional/desktop-environment
     # gAmInG
-    ../common/steam.nix
+    ../common/optional/steam.nix
     # ../common/optional/prism.nix
 
     # wifi network conf
@@ -63,6 +64,27 @@
         efiSysMountPoint = "/boot";
       };
     };
+    plymouth = {
+      enable = true;
+      # Default "bgrt" theme shows the vendor logo + a clean graphical LUKS password box
+      theme = "tribar";
+      # Scale UI for HiDPI panels (e.g. MacBook Retina); omit or set to 1 on 1080p screens
+      extraConfig = ''
+        [Daemon]
+        DeviceScale=2
+      '';
+    };
+    consoleLogLevel = 3;
+    kernelParams = [
+      "quiet"
+      "rd.udev.log_level=3"
+      "rd.systemd.show_status=auto"
+    ];
+    # Hide the OS choice for bootloaders.
+    # It's still possible to open the bootloader list by pressing any key
+    # It will just not appear on screen unless a key is pressed (like space ?)
+    loader.timeout = 0;
+
     # Blacklist the broken hardware clock module.
     # The system will rely entirely on systemd-timesyncd's saved time and NTP.
     # https://github.com/t2linux/fedora/pull/55#issuecomment-5535313054
@@ -77,6 +99,18 @@
   };
 
   networking.hostName = "macbook-t2"; # Define your hostname.
+
+  my.mango.extraConfig = ''
+    # --- Display ---
+    monitor_rule=name:^eDP-1$,scale:1.333333
+    # Other tested scaling values:
+    # monitor_rule=name:^eDP-1$,scale:1.25
+    # monitor_rule=name:^eDP-1$,scale:1.6
+    # -- monitor scale
+    xwayland_ignore_scale=1
+    # Match Xft.dpi to your scale factor (1.333333 * 96 = 128)
+    exec_once=echo "Xft.dpi: 128" | xrdb -merge
+  '';
   # networking.wireless.enable = true;  # Enables wireless support via wpa_supplicant.
   networking.firewall.checkReversePath = false;
   # Enable networking

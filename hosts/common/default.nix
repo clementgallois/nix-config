@@ -9,16 +9,13 @@
 {
   imports = [
     inputs.home-manager.nixosModules.home-manager
-    ./vm_tweaks.nix
     ./openssh.nix
     ./sops.nix
     ./zsh.nix
     ./locale.nix
     ./audio-pipewire.nix
-    ./gnome.nix
     ./keymap.nix
     ./kdeconnect.nix
-    ./steam.nix
     ./scanner.nix
   ];
 
@@ -31,22 +28,34 @@
   home-manager = {
     useGlobalPkgs = true;
     useUserPackages = true;
+    backupFileExtension = "backup";
     extraSpecialArgs = {
       inherit inputs outputs;
     };
   };
 
   fonts = {
-    fontDir.enable = true;
     packages = with pkgs; [
-      nerd-fonts.fira-code
-
+      # nerd-fonts.fira-code
+      inter
+      noto-fonts
       noto-fonts-color-emoji
+      maple-mono.NF-unhinted
+      maple-mono.NormalNL-NF-unhinted
     ];
+    fontconfig.defaultFonts = {
+      sansSerif = [
+        "Inter"
+        "Noto Sans"
+      ];
+      serif = [ "Noto Serif" ];
+      monospace = [ "Maple Mono Normal NL NF" ]; # cant define ligature override
+      emoji = [ "Noto Color Emoji" ];
+    };
   };
 
   nixpkgs = {
-    #overlays = builtins.attrValues outputs.overlays;
+    overlays = builtins.attrValues outputs.overlays;
     config = {
       allowUnfree = true;
     };
