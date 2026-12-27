@@ -67,7 +67,7 @@ in
     trackpad_click_method=2
 
     # --- Browser Picture-in-Picture (Firefox, Zen, Chromium, etc.) ---
-    window_rule=is_floating:1,is_global:1,is_overlay:1,title:^(Picture-in-Picture|Picture in picture)$
+    window_rule=is_floating:1,is_global:1,is_overlay:1,offset_x:100,offset_y:100,title:^(Picture-in-Picture|Picture in picture)$
 
     # --- Steam & Gaming ---
     # Use monocle layout on tag 9 so games fill the screen without X11 fullscreen input bugs
