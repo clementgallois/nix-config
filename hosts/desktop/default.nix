@@ -18,6 +18,7 @@
     ../common/optional/desktop-environment
     # gAmInG
     ../common/optional/steam.nix
+    ../common/optional/game-streaming.nix
 
     # wifi network conf
     ../common/optional/network
@@ -28,6 +29,11 @@
     "nix-command"
     "flakes"
   ];
+
+  # Disable USB wakeup for the Logitech Lightspeed receiver only
+  services.udev.extraRules = ''
+    ACTION=="add|change", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="046d", ATTR{idProduct}=="c53f", ATTR{power/wakeup}="disabled"
+  '';
 
   boot = {
     loader = {
