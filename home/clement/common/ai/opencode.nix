@@ -120,39 +120,10 @@ in
       autoupdate = false;
       model = "litellm/auto-router";
       small_model = "litellm/small_model";
-      provider.litellm = {
-        npm = "@ai-sdk/openai-compatible";
-        options = {
-          # nono injects LITELLM_BASE_URL (local reverse proxy) and a phantom token for LITELLM_API_KEY
-          baseURL = "{env:LITELLM_BASE_URL}/v1";
-          apiKey = "{env:LITELLM_API_KEY}";
-        };
-        models = {
-          auto-router = {
-            name = "Litellm Auto Router";
-            # Required on a custom provider to send images/screenshots
-            modalities = {
-              input = [
-                "text"
-                "image"
-              ];
-              output = [ "text" ];
-            };
-            # Intentional 200k cap (even though Gemini supports 1M) to trigger compaction early
-            limit = {
-              context = 200000;
-              output = 65536;
-            };
-          };
-          "small_model" = {
-            name = "Small models configured in Litellm for basic task";
-            limit = {
-              context = 1000000;
-              output = 65536;
-            };
-          };
-        };
-      };
+      # Native V2 schema: built-in litellm provider reads LITELLM_API_KEY automatically
+      # nono injects LITELLM_BASE_URL (local reverse proxy) and a phantom token for LITELLM_API_KEY
+      # opencode discover everything via litllm plugin
+      # model config are setup in litellm
     };
   };
 
